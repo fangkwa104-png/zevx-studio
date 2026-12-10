@@ -1,1145 +1,297 @@
 <!doctype html>
 <html lang="th">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ZEVX Studio</title>
-
-<script type="importmap">
-{
-  "imports": {
-    "skinview3d": "https://cdn.jsdelivr.net/npm/skinview3d@3.0.0/+esm",
-    "jszip": "https://cdn.jsdelivr.net/npm/jszip@3.10.1/+esm"
-  }
-}
-</script>
-
-<style>
-:root{color-scheme:dark;--bg:#0b0912;--panel:#15111f;--panel2:#1d182a;--line:#332944;--text:#f5f1ff;--muted:#a79db9;--purple:#a27aff;--green:#91e7ba}
-*{box-sizing:border-box}
-body{margin:0;min-height:100vh;color:var(--text);background:radial-gradient(ellipse at 15% 0%,#321d50 0,transparent 34%),radial-gradient(ellipse at 90% 12%,#24163c 0,transparent 32%),var(--bg);font:14px/1.5 system-ui,sans-serif}
-button,select,input,textarea{font:inherit}
-button{color:var(--text);cursor:pointer}
-.topbar{padding:12px clamp(14px,4vw,48px);display:flex;justify-content:space-between;align-items:center;gap:14px;border-bottom:1px solid #ffffff12;background:#0c0913e8;position:sticky;top:0;z-index:3;backdrop-filter:blur(14px)}
-.brand{display:flex;align-items:center;gap:11px;font-size:18px;font-weight:800}
-.brand-icon{width:38px;height:38px;display:grid;place-items:center;border-radius:12px;background:linear-gradient(145deg,#a27aff,#613ac0)}
-.brand small{display:block;color:var(--muted);font-size:9px;letter-spacing:.16em}
-main{max-width:1440px;padding:24px clamp(12px,3vw,34px) 40px;margin:auto}
-.intro{margin:0 0 18px}
-.intro h1{margin:4px 0;font-size:clamp(24px,4vw,36px)}
-.intro p,.note{color:var(--muted)}
-.eyebrow{color:#c8afff;font-size:10px;letter-spacing:.16em;font-weight:800}
-.layout{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(310px,.85fr);gap:16px;align-items:start}
-.panel{overflow:hidden;border:1px solid #ffffff12;border-radius:17px;background:linear-gradient(145deg,#191423,#100e17);box-shadow:0 18px 60px #0003}
-.panel-head{padding:14px 17px;display:flex;align-items:center;justify-content:space-between;gap:10px;border-bottom:1px solid #ffffff10}
-.panel-head h2{margin:0;font-size:14px}
-.tiny,.live{color:var(--muted);font-size:10px}
-.scene{height:min(64vh,640px);min-height:370px;position:relative;overflow:hidden;isolation:isolate;background:#171124}
-.scene:before{content:"";position:absolute;inset:0;z-index:-2}
-.scene:after{content:"";position:absolute;left:-30%;right:-30%;bottom:-38%;height:68%;z-index:-1;transform:perspective(430px) rotateX(58deg);transform-origin:top center;background-image:linear-gradient(#d4c1ff22 1px,transparent 1px),linear-gradient(90deg,#d4c1ff22 1px,transparent 1px);background-size:46px 46px;mask-image:linear-gradient(transparent,#000 25%,#000 70%,transparent);pointer-events:none}
-.scene-void:before{background:radial-gradient(ellipse at 50% 45%,#693e9b75,transparent 40%),linear-gradient(160deg,#171020,#0b0a11 78%)}
-.scene-aurora:before{background:radial-gradient(ellipse at 20% 34%,#31dfc039,transparent 40%),radial-gradient(ellipse at 78% 35%,#ad50f04c,transparent 39%),linear-gradient(150deg,#11182a,#0c0b16 80%)}
-.scene-sunset:before{background:radial-gradient(ellipse at 50% 50%,#ff9b633b,transparent 40%),linear-gradient(160deg,#28152d,#100c17 76%)}
-.scene-studio:before{background:radial-gradient(ellipse at 50% 38%,#aaa5e42c,transparent 48%),linear-gradient(180deg,#242339,#11111a 78%)}
-#skinCanvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
-.scene-label{position:absolute;bottom:12px;left:13px;padding:6px 9px;border:1px solid #ffffff1c;border-radius:9px;background:#0c0912aa;font-size:10px;pointer-events:none}
-.star{display:none;position:absolute;top:13%;right:13%;font-size:28px;color:#e5c7ff;text-shadow:0 0 18px #d48cff}
-.star.visible{display:block}
-.tabbar{display:flex;gap:6px;padding:10px 12px;overflow:auto;background:#100e17}
-.tab{padding:8px 11px;border:1px solid transparent;border-radius:9px;color:var(--muted);background:transparent;font-size:11px;white-space:nowrap}
-.tab.active{border-color:#8e68d955;color:white;background:#8e68d922}
-.tab-content{display:none;padding:15px}
-.tab-content.active{display:block}
-.section+.section{margin-top:17px;padding-top:16px;border-top:1px solid #ffffff10}
-.section-title{margin:0 0 10px;font-size:12px}
-select,textarea{width:100%;padding:9px 10px;color:var(--text);border:1px solid var(--line);border-radius:9px;background:var(--panel2)}
-textarea{min-height:160px;resize:vertical;font:11px/1.55 ui-monospace,monospace}
-.btn-row{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
-.btn{min-height:35px;padding:7px 10px;border:1px solid var(--line);border-radius:9px;background:var(--panel2);font-size:11px}
-.btn:hover{border-color:var(--purple)}
-.btn.primary{border-color:transparent;background:linear-gradient(135deg,#a27aff,#7046cf);font-weight:700}
-.preset-grid,.scene-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:7px}
-.preset-grid .btn{min-height:38px}
-.scene-choice{padding:8px;border:1px solid var(--line);border-radius:10px;text-align:left;background:#171321;font-size:10px}
-.scene-choice.active{border-color:var(--purple)}
-.swatch{display:block;height:23px;margin-bottom:5px;border-radius:6px}
-.void{background:linear-gradient(120deg,#693e9b,#0b0a11)}
-.aurora{background:linear-gradient(120deg,#31dfc0,#8e4ddb,#10121d)}
-.sunset{background:linear-gradient(120deg,#ffad6b,#d94caa,#1a1021)}
-.studio{background:linear-gradient(120deg,#aaa5e4,#26243a,#11111a)}
-.upload{display:block;padding:12px;border:1px dashed #8967bbaa;border-radius:10px;text-align:center;color:#ded3f2;background:#8e68d910;cursor:pointer;font-size:11px}
-.upload input{display:none}
-.range{display:grid;grid-template-columns:1fr 48px;gap:4px 8px;align-items:center;margin:11px 0}
-.range label{font-size:11px;color:#d8cfe7}
-.range input{grid-column:1;width:100%;accent-color:var(--purple)}
-.range output{grid-column:2;grid-row:1/span 2;text-align:right;color:var(--muted);font-size:10px}
-.check{display:flex;align-items:center;gap:7px;margin:9px 0;font-size:11px}
-.check input{accent-color:var(--purple)}
-.note,#status,#emoteStatus,#scriptStatus,#figuraStatus{font-size:10px;line-height:1.55;color:var(--muted)}
-#status,#emoteStatus,#scriptStatus,#figuraStatus{min-height:18px;margin-top:7px}
-#status{color:var(--green)}
-.workspace-nav{display:flex;gap:8px;margin:0 0 14px}
-.workspace-btn{flex:1;padding:11px;border:1px solid var(--line);border-radius:11px;background:var(--panel);color:var(--muted);font-weight:700}
-.workspace-btn.active{border-color:var(--purple);color:#fff;background:#8e68d922}
-.workspace-heading{margin:0 0 12px;padding:12px 14px;border:1px solid #ffffff12;border-radius:12px;background:#15111f}
-.workspace-heading h2{margin:0;font-size:15px}
-.workspace-heading p{margin:4px 0 0;color:var(--muted);font-size:11px}
-body[data-workspace="figura"] .tab[data-tab="sceneTab"]{display:none}
-body[data-workspace="photo"] .tab:not([data-tab="sceneTab"]){display:none}
-body[data-workspace="photo"] #undoBtn,body[data-workspace="photo"] #redoBtn{display:none}
-@media(max-width:860px){.layout{grid-template-columns:1fr}.scene{height:54vh;min-height:340px}}
-@media(max-width:520px){.topbar{align-items:flex-start;flex-direction:column}.scene{min-height:320px}.workspace-nav{flex-direction:column}}
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ZEVX Studio</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: #f5f1ff;
+      background: #0b0912;
+      font: 15px/1.5 system-ui, sans-serif;
+    }
+    header, main { width: min(100% - 28px, 1100px); margin: auto; }
+    header {
+      padding: 18px 0;
+      border-bottom: 1px solid #332944;
+      font-size: 20px;
+      font-weight: 800;
+    }
+    main { padding: 24px 0 40px; }
+    h1 { margin: 0 0 6px; font-size: clamp(24px, 5vw, 34px); }
+    h2 { margin: 0 0 12px; font-size: 19px; }
+    p { color: #b8aec9; }
+    .nav, .tabs, .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 16px 0;
+    }
+    button, .upload {
+      padding: 10px 14px;
+      color: #f5f1ff;
+      background: #1d182a;
+      border: 1px solid #433657;
+      border-radius: 9px;
+      font: inherit;
+      cursor: pointer;
+    }
+    button:hover, .upload:hover { border-color: #a27aff; }
+    button.active {
+      background: #38265b;
+      border-color: #a27aff;
+    }
+    .panel {
+      padding: 18px;
+      border: 1px solid #332944;
+      border-radius: 14px;
+      background: #15111f;
+    }
+    .workspace { display: none; }
+    .workspace.active { display: block; }
+    .tab-page { display: none; }
+    .tab-page.active { display: block; }
+    .preview {
+      display: grid;
+      min-height: 300px;
+      place-items: center;
+      overflow: hidden;
+      border: 1px solid #433657;
+      border-radius: 12px;
+      background: radial-gradient(ellipse, #38265b, #100e17 70%);
+    }
+    canvas {
+      display: block;
+      max-width: 100%;
+      max-height: 60vh;
+      image-rendering: pixelated;
+    }
+    .upload input { display: none; }
+    #status { min-height: 24px; color: #91e7ba; }
+    .hint { font-size: 13px; }
+  </style>
 </head>
+<body>
+  <header>ZEVX Studio</header>
 
-<body data-workspace="figura">
-<header class="topbar">
-  <div class="brand">
-    <div class="brand-icon">Z</div>
-    <div>ZEVX Studio<small>AVATAR · FIGURA · PHOTO</small></div>
-  </div>
-  <div class="btn-row" style="margin:0">
-    <button class="btn" id="undoBtn" type="button">Undo</button>
-    <button class="btn" id="redoBtn" type="button">Redo</button>
-    <button class="btn" id="saveBtn" type="button">บันทึก</button>
-  </div>
-</header>
-
-<main>
-  <section class="intro">
-    <div class="eyebrow">3D AVATAR WORKSHOP</div>
+  <main>
     <h1>จัดการตัวละครและสร้างภาพ</h1>
-    <p>Figura Creator และหน้าถ่ายภาพใช้โปรเจกต์กับตัวละครชุดเดียวกัน</p>
-  </section>
+    <p>เลือกพื้นที่ทำงาน แล้วอัปโหลดสกิน PNG เพื่อดูไฟล์ภาพ</p>
 
-  <nav class="workspace-nav" aria-label="เลือกพื้นที่ทำงาน">
-    <button class="workspace-btn active" type="button" data-workspace-button="figura">Figura Creator</button>
-    <button class="workspace-btn" type="button" data-workspace-button="photo">จัดฉากและถ่ายภาพ</button>
-  </nav>
+    <nav class="nav" aria-label="เลือกพื้นที่ทำงาน">
+      <button type="button" class="workspace-button active" data-workspace="figura">
+        Figura Creator
+      </button>
+      <button type="button" class="workspace-button" data-workspace="photo">
+        จัดฉากและถ่ายภาพ
+      </button>
+    </nav>
 
-  <section class="workspace-heading" aria-live="polite">
-    <h2 id="workspaceTitle">Figura Creator</h2>
-    <p id="workspaceDescription">จัดตัวละคร ปรับรูปร่างและท่า เขียน Lua แล้วส่งออกจากโปรเจกต์ปัจจุบัน</p>
-  </section>
+    <section id="figura" class="workspace active">
+      <div class="panel">
+        <h2>Figura Creator</h2>
+        <p>อัปโหลดสกิน Minecraft รูปแบบ PNG</p>
 
-  <div class="layout">
-    <section class="panel">
-      <div class="panel-head"><h2>ฉากพรีวิว 3D</h2><span class="live">● LIVE</span></div>
-      <div id="scene" class="scene scene-void">
-        <canvas id="skinCanvas"></canvas>
-        <span class="star" id="star">✦</span>
-        <div class="scene-label" id="sceneLabel">Violet Void · ลากเพื่อหมุน · ล้อเมาส์เพื่อซูม</div>
-      </div>
-      <div class="tabbar">
-        <button class="tab active" data-tab="character" type="button">ตัวละคร</button>
-        <button class="tab" data-tab="pose" type="button">จัดท่า</button>
-        <button class="tab" data-tab="emote" type="button">Emote</button>
-        <button class="tab" data-tab="script" type="button">Script Studio</button>
-        <button class="tab" data-tab="figura" type="button">ส่งออก Figura</button>
-        <button class="tab" data-tab="sceneTab" type="button">ฉากและกล้อง</button>
+        <label class="upload">
+          เลือกไฟล์สกิน PNG
+          <input id="skinFile" type="file" accept="image/png">
+        </label>
+
+        <p id="status" role="status">ยังไม่ได้เลือกสกิน</p>
+
+        <div class="preview">
+          <canvas id="skinCanvas" width="512" height="512"></canvas>
+        </div>
+
+        <p class="hint">ตัวอย่างนี้แสดงภาพพื้นผิวสกิน ไม่ใช่พรีวิวโมเดล 3D</p>
       </div>
     </section>
 
-    <aside class="panel">
-      <div class="panel-head"><h2>เครื่องมือ</h2><span class="tiny" id="saveState">บันทึกอัตโนมัติ</span></div>
+    <section id="photo" class="workspace">
+      <div class="panel">
+        <h2>จัดฉากและถ่ายภาพ</h2>
 
-      <div class="tab-content active" id="tab-character">
-        <section class="section">
-          <h3 class="section-title">โปรเจกต์</h3>
-          <select id="projectSelect"></select>
-          <div class="btn-row">
-            <button class="btn" id="newProject" type="button">โปรเจกต์ใหม่</button>
-            <button class="btn" id="renameProject" type="button">เปลี่ยนชื่อ</button>
-            <button class="btn" id="deleteProject" type="button">ลบโปรเจกต์</button>
-          </div>
-          <p class="note">สกินและการตั้งค่าบันทึกแยกกันในแต่ละโปรเจกต์</p>
-        </section>
+        <div class="tabs" aria-label="เลือกฉาก">
+          <button type="button" class="scene-button active" data-scene="void">
+            Violet Void
+          </button>
+          <button type="button" class="scene-button" data-scene="aurora">
+            Aurora
+          </button>
+          <button type="button" class="scene-button" data-scene="sunset">
+            Neon Sunset
+          </button>
+        </div>
 
-        <section class="section">
-          <h3 class="section-title">สกิน Minecraft</h3>
-          <label class="upload">เลือกไฟล์สกิน PNG<input id="skinFile" type="file" accept="image/png"></label>
-          <div id="status" role="status">ยังไม่ได้เลือกสกิน</div>
-          <p class="note">แบบแขน</p>
-          <select id="modelType">
-            <option value="default">Steve — แขนปกติ</option>
-            <option value="slim">Alex — แขน Slim</option>
-          </select>
-        </section>
+        <div class="preview" id="photoPreview">
+          <canvas id="photoCanvas" width="512" height="512"></canvas>
+        </div>
 
-        <section class="section">
-          <h3 class="section-title">รูปร่างสำเร็จรูป</h3>
-          <div class="preset-grid">
-            <button class="btn" data-shape="smallWaist" type="button">เอวเล็ก</button>
-            <button class="btn" data-shape="slim" type="button">หุ่นเพรียว</button>
-            <button class="btn" data-shape="muscular" type="button">มีกล้าม</button>
-            <button class="btn" data-shape="bulky" type="button">ล่ำ</button>
-            <button class="btn" data-shape="belly" type="button">มีพุง</button>
-            <button class="btn" data-shape="custom" type="button">กำหนดเอง</button>
-          </div>
-        </section>
-
-        <section class="section">
-          <h3 class="section-title">ปรับรูปร่างละเอียด</h3>
-          <div id="shapeSliders"></div>
-          <button class="btn" id="resetShape" type="button">รีเซ็ตรูปร่าง</button>
-
-          <h3 class="section-title" style="margin-top:16px">ขนาดหน้าอกสำเร็จรูป</h3>
-          <div class="preset-grid">
-            <button class="btn" type="button" data-chest="85">เล็ก</button>
-            <button class="btn" type="button" data-chest="100">กลาง</button>
-            <button class="btn" type="button" data-chest="120">ใหญ่</button>
-            <button class="btn" type="button" data-chest="140">ใหญ่มาก</button>
-          </div>
-
-          <div class="section">
-            <h3 class="section-title">ฟิสิกส์พรีวิว</h3>
-            <label class="check"><input id="hairPhysics" type="checkbox">เอฟเฟกต์ศีรษะ/ผมแบบประมาณ</label>
-            <label class="check"><input id="chestPhysics" type="checkbox">จำลองการเคลื่อนไหวลำตัว</label>
-
-            <div class="range">
-              <label for="physicsStrength">แรงฟิสิกส์</label>
-              <input id="physicsStrength" type="range" min="0" max="100" value="35">
-              <output id="physicsStrengthOut">35%</output>
-            </div>
-
-            <div class="range">
-              <label for="physicsDamping">การหน่วง</label>
-              <input id="physicsDamping" type="range" min="0" max="95" value="72">
-              <output id="physicsDampingOut">72%</output>
-            </div>
-
-            <button class="btn" id="resetPhysics" type="button">รีเซ็ตฟิสิกส์</button>
-            <p class="note">เป็นเอฟเฟกต์พรีวิวในเว็บ ไม่ได้เพิ่มฟิสิกส์จริงลงใน Figura</p>
-          </div>
-
-          <p class="note">ขนาดหน้าอกเป็นคิวบ์สองชิ้นแยกในโมเดลส่งออก ส่วนพรีวิวปรับลำตัวโดยประมาณ</p>
-        </section>
+        <div class="actions">
+          <button type="button" id="downloadButton">ดาวน์โหลดภาพ PNG</button>
+        </div>
+        <p class="hint">อัปโหลดสกินในหน้า Figura Creator ก่อนดาวน์โหลดภาพ</p>
       </div>
+    </section>
+  </main>
 
-      <div class="tab-content" id="tab-pose">
-        <section class="section">
-          <h3 class="section-title">ท่าสำเร็จรูป</h3>
-          <div class="preset-grid">
-            <button class="btn" data-pose="idle" type="button">ยืนตรง</button>
-            <button class="btn" data-pose="wave" type="button">โบกมือ</button>
-            <button class="btn" data-pose="hero" type="button">ฮีโร่</button>
-            <button class="btn" data-pose="run" type="button">วิ่ง</button>
-            <button class="btn" data-pose="jump" type="button">กระโดด</button>
-          </div>
-        </section>
-        <section class="section">
-          <h3 class="section-title">ปรับข้อต่อ (องศา)</h3>
-          <div id="poseSliders"></div>
-        </section>
-      </div>
+  <script>
+    (() => {
+      const workspaceButtons = document.querySelectorAll(".workspace-button");
+      const workspaces = document.querySelectorAll(".workspace");
+      const skinFile = document.getElementById("skinFile");
+      const status = document.getElementById("status");
+      const skinCanvas = document.getElementById("skinCanvas");
+      const skinContext = skinCanvas.getContext("2d");
+      const photoCanvas = document.getElementById("photoCanvas");
+      const photoContext = photoCanvas.getContext("2d");
+      const photoPreview = document.getElementById("photoPreview");
 
-      <div class="tab-content" id="tab-emote">
-        <section class="section">
-          <h3 class="section-title">Emote JSON ของ ZEVX</h3>
-          <label class="upload">เลือกไฟล์ Emote JSON<input id="emoteFile" type="file" accept=".json,application/json"></label>
-          <div class="btn-row">
-            <button class="btn" id="exampleEmote" type="button">ดาวน์โหลดตัวอย่าง</button>
-            <button class="btn primary" id="playEmote" type="button">เล่น</button>
-            <button class="btn" id="stopEmote" type="button">หยุด</button>
-          </div>
-          <div id="emoteStatus" role="status"></div>
-        </section>
-      </div>
+      let skinImage = null;
+      let currentScene = "void";
 
-      <div class="tab-content" id="tab-script">
-        <section class="section">
-          <h3 class="section-title">Figura Lua Script Studio</h3>
-          <div class="btn-row">
-            <label class="btn">นำเข้า .lua<input id="luaFile" type="file" accept=".lua,text/plain" hidden></label>
-            <button class="btn" id="luaTemplate" type="button">ใส่เทมเพลต</button>
-            <button class="btn" id="checkLua" type="button">ตรวจวงเล็บ</button>
-          </div>
-          <textarea id="luaEditor" spellcheck="false" placeholder="เขียนหรือวาง Figura Lua ที่นี่"></textarea>
-          <div id="scriptStatus" role="status"></div>
-          <p class="note">ไม่รัน Lua ในเว็บ ตรวจได้เพียงวงเล็บเบื้องต้น</p>
-        </section>
-      </div>
+      function switchWorkspace(name) {
+        workspaceButtons.forEach(button => {
+          button.classList.toggle("active", button.dataset.workspace === name);
+        });
 
-      <div class="tab-content" id="tab-figura">
-        <section class="section">
-          <h3 class="section-title">Figura Creator</h3>
-          <p class="note">สร้างไฟล์จากข้อมูลของโปรเจกต์ที่เลือกอยู่ แยกจากการถ่ายภาพ แต่ใช้ตัวละครและการตั้งค่าร่วมกัน</p>
-          <p class="note">โปรเจกต์ปัจจุบัน: <strong id="figuraProjectName">—</strong></p>
-          <div class="btn-row">
-            <button class="btn" id="exportSkin" type="button">สกิน PNG</button>
-            <button class="btn" id="exportModel" type="button">โมเดล .bbmodel</button>
-            <button class="btn" id="exportLua" type="button">สคริปต์ .lua</button>
-            <button class="btn primary" id="exportZip" type="button">สร้างแพ็ก Figura ZIP</button>
-          </div>
-          <div class="btn-row">
-            <button class="btn" id="exportProject" type="button">ส่งออกโปรเจกต์ JSON</button>
-            <button class="btn" id="importProject" type="button">นำเข้าโปรเจกต์ JSON</button>
-          </div>
-          <div id="figuraStatus" role="status" aria-live="polite"></div>
-          <p class="note">ควรเปิดตรวจโมเดลและ UV ใน Blockbench ก่อนใช้กับ Figura</p>
-        </section>
-      </div>
+        workspaces.forEach(section => {
+          section.classList.toggle("active", section.id === name);
+        });
 
-      <div class="tab-content" id="tab-sceneTab">
-        <section class="section">
-          <h3 class="section-title">ฉากหลัง</h3>
-          <div class="scene-grid">
-            <button class="scene-choice active" data-scene="void" type="button"><span class="swatch void"></span>Violet Void</button>
-            <button class="scene-choice" data-scene="aurora" type="button"><span class="swatch aurora"></span>Aurora</button>
-            <button class="scene-choice" data-scene="sunset" type="button"><span class="swatch sunset"></span>Neon Sunset</button>
-            <button class="scene-choice" data-scene="studio" type="button"><span class="swatch studio"></span>Soft Studio</button>
-          </div>
-        </section>
-
-        <section class="section">
-          <h3 class="section-title">กล้อง</h3>
-          <div class="preset-grid">
-            <button class="btn" data-camera="front" type="button">ด้านหน้า</button>
-            <button class="btn" data-camera="threeQuarter" type="button">เฉียง ¾</button>
-            <button class="btn" data-camera="side" type="button">ด้านข้าง</button>
-            <button class="btn" data-camera="reset" type="button">รีเซ็ต</button>
-          </div>
-        </section>
-
-        <section class="section">
-          <h3 class="section-title">ความสว่างและพร็อพ</h3>
-          <div class="range">
-            <label for="brightness">ความสว่าง</label>
-            <input id="brightness" type="range" min="50" max="150" value="100">
-            <output id="brightnessValue">100%</output>
-          </div>
-          <label class="check"><input id="starCheck" type="checkbox">แสดงดาวตกแต่ง</label>
-          <div class="btn-row">
-            <button class="btn primary" id="shotBtn" type="button">ถ่ายภาพ PNG</button>
-          </div>
-          <p class="note">ภาพจะใช้มุมกล้องและความสว่างจากพรีวิว</p>
-        </section>
-      </div>
-    </aside>
-  </div>
-</main>
-
-<input id="projectFile" type="file" accept=".json,application/json" hidden>
-
-<script type="module">
-import {SkinViewer,createOrbitControls} from "skinview3d";
-import JSZip from "jszip";
-
-const $=id=>document.getElementById(id);
-const scene=$("scene"),canvas=$("skinCanvas");
-const viewer=new SkinViewer({canvas,width:scene.clientWidth,height:scene.clientHeight});
-viewer.background=null;
-viewer.controls=createOrbitControls(viewer);
-viewer.controls.enableRotate=true;
-viewer.controls.enableZoom=true;
-viewer.controls.enablePan=false;
-
-const STORE="zevx.projects.v2",ACTIVE="zevx.active.v2";
-const joints=["head","body","leftArm","rightArm","leftLeg","rightLeg"];
-const axes=["x","y","z"];
-const shapeIds=["waist","torso","chest","muscle","belly","shoulders","limbs"];
-const shapeDefaults={waist:100,torso:100,chest:100,muscle:0,belly:0,shoulders:100,limbs:100};
-const PHYSICS_DEFAULTS={hair:false,chest:false,strength:35,damping:72};
-
-const shapePresets={
-  smallWaist:{waist:78,torso:96,chest:100,muscle:10,belly:0,shoulders:100,limbs:96},
-  slim:{waist:84,torso:88,chest:88,muscle:5,belly:0,shoulders:88,limbs:88},
-  muscular:{waist:96,torso:108,chest:125,muscle:72,belly:0,shoulders:112,limbs:112},
-  bulky:{waist:112,torso:120,chest:130,muscle:90,belly:8,shoulders:122,limbs:125},
-  belly:{waist:112,torso:108,chest:105,muscle:0,belly:75,shoulders:100,limbs:100}
-};
-
-const poses={
-  idle:{},
-  wave:{rightArm:{x:-25,z:-62},head:{z:4}},
-  hero:{leftArm:{x:-20,z:35},rightArm:{x:-20,z:-35},body:{z:3},head:{x:-5}},
-  run:{leftArm:{x:-45},rightArm:{x:45},leftLeg:{x:42},rightLeg:{x:-42},body:{x:12},head:{x:-8}},
-  jump:{leftArm:{x:-90,z:-15},rightArm:{x:-90,z:15},leftLeg:{x:25},rightLeg:{x:-25},body:{x:-8}}
-};
-
-let projects=[],activeId=null,skinUrl=null,shapeBase=null,emote=null,raf=0;
-let history=[],historyIndex=-1,restoring=false,loading=false,saveTimer;
-let physicsLastTime=0,physicsFrameId=0;
-let hairOffset=0,hairVelocity=0,chestOffset=0,chestVelocity=0;
-
-function dl(name,blob){
-  const u=URL.createObjectURL(blob),a=document.createElement("a");
-  a.href=u;a.download=name;a.click();
-  setTimeout(()=>URL.revokeObjectURL(u),1200);
-}
-function textFile(name,text,type="text/plain"){
-  dl(name,new Blob([text],{type}));
-}
-function uid(){
-  return crypto.randomUUID?.()||"xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,c=>{
-    let r=Math.random()*16|0;
-    return(c==="x"?r:(r&3|8)).toString(16);
-  });
-}
-
-function makeSliders(container,items,onChange){
-  const root=$(container);
-  for(const item of items){
-    const row=document.createElement("div");
-    row.className="range";
-    row.innerHTML=`<label for="${item.id}">${item.label}</label><input id="${item.id}" type="range" min="${item.min}" max="${item.max}" value="${item.value}"><output id="${item.id}Out">${item.value}${item.suffix}</output>`;
-    row.querySelector("input").addEventListener("input",()=>{
-      $(item.id+"Out").textContent=$(item.id).value+item.suffix;
-      onChange();
-    });
-    root.append(row);
-  }
-}
-
-makeSliders("shapeSliders",[
-  {id:"shape-waist",label:"ความกว้างเอว",min:65,max:140,value:100,suffix:"%"},
-  {id:"shape-torso",label:"ขนาดลำตัว",min:70,max:140,value:100,suffix:"%"},
-  {id:"shape-chest",label:"ขนาดหน้าอก (ตัวละครผู้ใหญ่)",min:70,max:150,value:100,suffix:"%"},
-  {id:"shape-muscle",label:"ความชัดของกล้าม",min:0,max:100,value:0,suffix:"%"},
-  {id:"shape-belly",label:"ขนาดหน้าท้อง",min:0,max:100,value:0,suffix:"%"},
-  {id:"shape-shoulders",label:"ความกว้างไหล่",min:70,max:140,value:100,suffix:"%"},
-  {id:"shape-limbs",label:"ความหนาแขน–ขา",min:70,max:150,value:100,suffix:"%"}
-],()=>{applyShape();remember();scheduleSave()});
-
-makeSliders("poseSliders",joints.flatMap(j=>axes.map(a=>({
-  id:`pose-${j}-${a}`,
-  label:`${({head:"หัว",body:"ลำตัว",leftArm:"แขนซ้าย",rightArm:"แขนขวา",leftLeg:"ขาซ้าย",rightLeg:"ขาขวา"})[j]} · ${a.toUpperCase()}`,
-  min:-90,max:90,value:0,suffix:"°"
-}))),()=>{applyPose();remember();scheduleSave()});
-
-function readShape(){
-  return Object.fromEntries(shapeIds.map(k=>[k,Number($("shape-"+k).value)]));
-}
-function writeShape(data=shapeDefaults){
-  for(const k of shapeIds){
-    $("shape-"+k).value=data[k]??shapeDefaults[k];
-    $("shape-"+k+"Out").textContent=$("shape-"+k).value+"%";
-  }
-  applyShape();
-}
-function readPose(){
-  const p={};
-  for(const j of joints){
-    p[j]={};
-    for(const a of axes)p[j][a]=Number($(`pose-${j}-${a}`).value);
-  }
-  return p;
-}
-function writePose(p={}){
-  for(const j of joints)for(const a of axes)$(`pose-${j}-${a}`).value=p?.[j]?.[a]??0;
-  applyPose();
-}
-function readPhysics(){
-  return {
-    hair:$("hairPhysics").checked,
-    chest:$("chestPhysics").checked,
-    strength:Number($("physicsStrength").value),
-    damping:Number($("physicsDamping").value)
-  };
-}
-function writePhysics(data={}){
-  const strength=Math.max(0,Math.min(100,Number(data.strength??PHYSICS_DEFAULTS.strength)));
-  const damping=Math.max(0,Math.min(95,Number(data.damping??PHYSICS_DEFAULTS.damping)));
-  $("hairPhysics").checked=Boolean(data.hair??PHYSICS_DEFAULTS.hair);
-  $("chestPhysics").checked=Boolean(data.chest??PHYSICS_DEFAULTS.chest);
-  $("physicsStrength").value=strength;
-  $("physicsDamping").value=damping;
-  $("physicsStrengthOut").textContent=`${strength}%`;
-  $("physicsDampingOut").textContent=`${damping}%`;
-}
-function part(name){
-  return viewer.playerObject?.skin?.[name]||viewer.playerObject?.[name]||null;
-}
-function applyPose(){
-  for(const j of joints){
-    const obj=part(j);
-    if(!obj?.rotation)continue;
-    for(const a of axes)obj.rotation[a]=Number($(`pose-${j}-${a}`).value)*Math.PI/180;
-  }
-}
-function captureShapeBase(){
-  shapeBase={};
-  for(const n of ["body","leftArm","rightArm","leftLeg","rightLeg"]){
-    const o=part(n);
-    if(o?.scale&&o?.position)shapeBase[n]={scale:o.scale.clone(),position:o.position.clone()};
-  }
-}
-function applyShape(){
-  if(!shapeBase)captureShapeBase();
-  if(!shapeBase)return;
-
-  const s=readShape(),body=part("body"),b=shapeBase.body;
-  if(body?.scale&&b){
-    const belly=s.belly/100;
-    body.scale.set(
-      b.scale.x*(s.waist/100)*(s.shoulders/100)*(s.chest/100)*(1+belly*.28),
-      b.scale.y*(s.torso/100),
-      b.scale.z*(s.torso/100)*(s.chest/100)*(1+belly*.55)
-    );
-  }
-
-  for(const n of ["leftArm","rightArm","leftLeg","rightLeg"]){
-    const o=part(n),base=shapeBase[n];
-    if(!o?.scale||!base)continue;
-    const width=(s.limbs/100)*(1+(s.muscle/100)*.22);
-    o.scale.set(base.scale.x*width,base.scale.y,base.scale.z*width);
-    if((n==="leftArm"||n==="rightArm")&&o.position){
-      o.position.set(base.position.x*(s.shoulders/100),base.position.y,base.position.z);
-    }
-  }
-}
-
-function physicsTick(now){
-  const dt=Math.min((now-(physicsLastTime||now))/1000,0.04);
-  physicsLastTime=now;
-
-  const settings=readPhysics(),pose=readPose();
-  const strength=settings.strength/100,damping=settings.damping/100;
-  const hairTarget=settings.hair?-(pose.head.x*Math.PI/180)*strength*.12:0;
-  const chestTarget=settings.chest?Math.sin(pose.body.x*Math.PI/180)*strength*.025:0;
-
-  hairVelocity+=(hairTarget-hairOffset)*22*dt;
-  hairVelocity*=Math.exp(-(2+damping*10)*dt);
-  hairOffset+=hairVelocity*dt;
-
-  chestVelocity+=(chestTarget-chestOffset)*18*dt;
-  chestVelocity*=Math.exp(-(2+damping*10)*dt);
-  chestOffset+=chestVelocity*dt;
-
-  applyPose();
-  applyShape();
-
-  const head=part("head");
-  if(head?.rotation&&settings.hair)head.rotation.z+=hairOffset;
-
-  const body=part("body");
-  if(body?.scale&&settings.chest){
-    const bounce=Math.max(-.025,Math.min(.025,chestOffset));
-    body.scale.x*=1+bounce;
-    body.scale.z*=1+bounce;
-  }
-
-  physicsFrameId=requestAnimationFrame(physicsTick);
-}
-
-function remember(){
-  if(restoring)return;
-  const state={pose:readPose(),shape:readShape()};
-  if(JSON.stringify(history[historyIndex])===JSON.stringify(state))return;
-  history=history.slice(0,historyIndex+1);
-  history.push(state);
-  if(history.length>50)history.shift();
-  historyIndex=history.length-1;
-}
-function undoRedo(i){
-  if(i<0||i>=history.length)return;
-  restoring=true;
-  historyIndex=i;
-  writePose(history[i].pose);
-  writeShape(history[i].shape);
-  restoring=false;
-  scheduleSave();
-}
-function setScene(name){
-  const labels={void:"Violet Void",aurora:"Aurora",sunset:"Neon Sunset",studio:"Soft Studio"};
-  if(!labels[name])name="void";
-  scene.className="scene scene-"+name;
-  $("sceneLabel").textContent=labels[name]+" · ลากเพื่อหมุน · ล้อเมาส์เพื่อซูม";
-  document.querySelectorAll(".scene-choice").forEach(b=>b.classList.toggle("active",b.dataset.scene===name));
-  scheduleSave();
-}
-function active(){
-  return projects.find(p=>p.id===activeId);
-}
-function getProjectData(){
-  return {
-    model:$("modelType").value,
-    scene:scene.className.split("scene-")[1]||"void",
-    pose:readPose(),
-    shape:readShape(),
-    physics:readPhysics(),
-    lua:$("luaEditor").value,
-    brightness:Number($("brightness").value),
-    star:$("starCheck").checked,
-    skin:active()?.data?.skin||null,
-    skinName:active()?.data?.skinName||""
-  };
-}
-function saveNow(){
-  if(loading||!active())return;
-  active().data=getProjectData();
-  active().updatedAt=new Date().toISOString();
-  try{
-    localStorage.setItem(STORE,JSON.stringify(projects));
-    localStorage.setItem(ACTIVE,activeId);
-    $("saveState").textContent="บันทึกแล้ว";
-  }catch(e){
-    console.error(e);
-    $("saveState").textContent="พื้นที่จัดเก็บเต็ม";
-  }
-}
-function scheduleSave(){
-  if(loading)return;
-  $("saveState").textContent="กำลังบันทึก…";
-  clearTimeout(saveTimer);
-  saveTimer=setTimeout(saveNow,400);
-}
-function updateProjectList(){
-  $("projectSelect").replaceChildren(...projects.map(p=>{
-    const o=document.createElement("option");
-    o.value=p.id;
-    o.textContent=p.name;
-    return o;
-  }));
-  $("projectSelect").value=activeId;
-  const figuraName=$("figuraProjectName");
-  if(figuraName)figuraName.textContent=active()?.name||"—";
-}
-async function loadSkinData(dataUrl,model){
-  if(skinUrl)URL.revokeObjectURL(skinUrl);
-  skinUrl=null;
-  shapeBase=null;
-  if(!dataUrl)return;
-  const blob=await(await fetch(dataUrl)).blob();
-  skinUrl=URL.createObjectURL(blob);
-  await viewer.loadSkin(skinUrl,{model});
-  captureShapeBase();
-}
-async function loadData(data={}){
-  loading=true;
-  $("modelType").value=data.model||"default";
-  $("luaEditor").value=data.lua||"";
-  setScene(data.scene||"void");
-  $("brightness").value=data.brightness||100;
-  $("brightness").dispatchEvent(new Event("input"));
-  $("starCheck").checked=Boolean(data.star);
-  $("star").classList.toggle("visible",$("starCheck").checked);
-  writePhysics(data.physics||{});
-
-  try{
-    await loadSkinData(data.skin,$("modelType").value);
-    $("status").textContent=data.skinName?`โหลดสกิน ${data.skinName} แล้ว`:"โปรเจกต์พร้อมใช้งาน";
-  }catch(e){
-    console.warn(e);
-    $("status").textContent="โหลดโปรเจกต์แล้ว แต่กู้คืนสกินไม่สำเร็จ";
-  }
-
-  writeShape(data.shape||shapeDefaults);
-  writePose(data.pose||{});
-  history=[];
-  historyIndex=-1;
-  remember();
-  loading=false;
-  saveNow();
-}
-function switchProject(id){
-  saveNow();
-  activeId=id;
-  localStorage.setItem(ACTIVE,id);
-  updateProjectList();
-  loadData(active()?.data||{});
-}
-function createProject(name){
-  const p={
-    id:uid(),
-    name,
-    createdAt:new Date().toISOString(),
-    updatedAt:new Date().toISOString(),
-    data:{
-      model:"default",
-      scene:"void",
-      pose:{},
-      shape:{...shapeDefaults},
-      physics:{...PHYSICS_DEFAULTS},
-      lua:"",
-      brightness:100,
-      star:false,
-      skin:null,
-      skinName:""
-    }
-  };
-  projects.push(p);
-  activeId=p.id;
-  updateProjectList();
-  loadData(p.data);
-}
-
-$("projectSelect").addEventListener("change",e=>switchProject(e.target.value));
-$("newProject").addEventListener("click",()=>{
-  const n=prompt("ชื่อโปรเจกต์",`โปรเจกต์ ${projects.length+1}`);
-  if(n?.trim())createProject(n.trim());
-});
-$("renameProject").addEventListener("click",()=>{
-  const p=active();
-  if(!p)return;
-  const n=prompt("เปลี่ยนชื่อ",p.name);
-  if(n?.trim()){
-    p.name=n.trim();
-    updateProjectList();
-    saveNow();
-  }
-});
-$("deleteProject").addEventListener("click",()=>{
-  if(projects.length<2){alert("ต้องมีอย่างน้อยหนึ่งโปรเจกต์");return;}
-  if(!confirm(`ลบโปรเจกต์ “${active().name}” หรือไม่?`))return;
-  projects=projects.filter(p=>p.id!==activeId);
-  activeId=projects[0].id;
-  updateProjectList();
-  loadData(active().data);
-});
-$("saveBtn").addEventListener("click",()=>{
-  clearTimeout(saveTimer);
-  saveNow();
-  $("status").textContent="บันทึกโปรเจกต์แล้ว";
-});
-$("undoBtn").addEventListener("click",()=>undoRedo(historyIndex-1));
-$("redoBtn").addEventListener("click",()=>undoRedo(historyIndex+1));
-
-$("skinFile").addEventListener("change",async e=>{
-  const file=e.target.files?.[0];
-  if(!file)return;
-  if(file.type!=="image/png"){
-    $("status").textContent="เลือกไฟล์ PNG";
-    return;
-  }
-  const dataUrl=await new Promise((resolve,reject)=>{
-    const r=new FileReader();
-    r.onload=()=>resolve(r.result);
-    r.onerror=()=>reject(r.error);
-    r.readAsDataURL(file);
-  });
-  try{
-    await loadSkinData(dataUrl,$("modelType").value);
-    active().data.skin=dataUrl;
-    active().data.skinName=file.name;
-    applyShape();
-    applyPose();
-    $("status").textContent=`โหลดสกิน ${file.name} แล้ว`;
-    saveNow();
-  }catch(err){
-    console.error(err);
-    $("status").textContent="โหลดสกินไม่สำเร็จ";
-  }
-});
-$("modelType").addEventListener("change",async()=>{
-  if(active()?.data.skin)await loadSkinData(active().data.skin,$("modelType").value);
-  applyShape();
-  applyPose();
-  scheduleSave();
-});
-
-function activateTab(name){
-  document.querySelectorAll(".tab,.tab-content").forEach(el=>el.classList.remove("active"));
-  const tab=document.querySelector(`.tab[data-tab="${name}"]`);
-  const content=$("tab-"+name);
-  if(tab&&content){
-    tab.classList.add("active");
-    content.classList.add("active");
-  }
-  resize();
-}
-function setWorkspace(name){
-  const workspace=name==="photo"?"photo":"figura";
-  document.body.dataset.workspace=workspace;
-  document.querySelectorAll("[data-workspace-button]").forEach(button=>{
-    button.classList.toggle("active",button.dataset.workspaceButton===workspace);
-  });
-
-  if(workspace==="photo"){
-    $("workspaceTitle").textContent="จัดฉากและถ่ายภาพ";
-    $("workspaceDescription").textContent="เลือกฉาก ปรับกล้องและความสว่าง แล้วถ่ายภาพ PNG จากพรีวิวตัวละคร";
-    activateTab("sceneTab");
-  }else{
-    $("workspaceTitle").textContent="Figura Creator";
-    $("workspaceDescription").textContent="จัดตัวละคร ปรับรูปร่างและท่า เขียน Lua แล้วส่งออกจากโปรเจกต์ปัจจุบัน";
-    activateTab("character");
-  }
-}
-document.querySelectorAll("[data-workspace-button]").forEach(button=>{
-  button.addEventListener("click",()=>setWorkspace(button.dataset.workspaceButton));
-});
-document.querySelectorAll(".tab").forEach(button=>{
-  button.addEventListener("click",()=>activateTab(button.dataset.tab));
-});
-
-document.querySelectorAll("[data-pose]").forEach(b=>b.addEventListener("click",()=>{
-  writePose(poses[b.dataset.pose]||{});
-  remember();
-  scheduleSave();
-}));
-document.querySelectorAll("[data-shape]").forEach(b=>b.addEventListener("click",()=>{
-  if(b.dataset.shape!=="custom"){
-    writeShape(shapePresets[b.dataset.shape]||shapeDefaults);
-    remember();
-    scheduleSave();
-  }
-}));
-$("resetShape").addEventListener("click",()=>{
-  writeShape(shapeDefaults);
-  remember();
-  scheduleSave();
-});
-document.querySelectorAll("[data-chest]").forEach(button=>{
-  button.addEventListener("click",()=>{
-    const nextShape=readShape();
-    nextShape.chest=Number(button.dataset.chest);
-    writeShape(nextShape);
-    remember();
-    scheduleSave();
-  });
-});
-
-$("hairPhysics").addEventListener("change",scheduleSave);
-$("chestPhysics").addEventListener("change",scheduleSave);
-$("physicsStrength").addEventListener("input",()=>{
-  $("physicsStrengthOut").textContent=`${$("physicsStrength").value}%`;
-  scheduleSave();
-});
-$("physicsDamping").addEventListener("input",()=>{
-  $("physicsDampingOut").textContent=`${$("physicsDamping").value}%`;
-  scheduleSave();
-});
-$("resetPhysics").addEventListener("click",()=>{
-  writePhysics(PHYSICS_DEFAULTS);
-  hairOffset=0;
-  hairVelocity=0;
-  chestOffset=0;
-  chestVelocity=0;
-  scheduleSave();
-});
-
-document.querySelectorAll(".scene-choice").forEach(b=>b.addEventListener("click",()=>setScene(b.dataset.scene)));
-document.querySelectorAll("[data-camera]").forEach(b=>b.addEventListener("click",()=>{
-  const v=b.dataset.camera;
-  if(v==="reset")viewer.controls.reset();
-  else{
-    if(v==="front")viewer.camera.position.set(0,18,48);
-    if(v==="threeQuarter")viewer.camera.position.set(34,22,42);
-    if(v==="side")viewer.camera.position.set(48,18,0);
-    viewer.camera.lookAt(0,0,0);
-    viewer.controls.update();
-  }
-  scheduleSave();
-}));
-$("brightness").addEventListener("input",e=>{
-  $("brightnessValue").textContent=e.target.value+"%";
-  canvas.style.filter=`brightness(${e.target.value}%)`;
-  scheduleSave();
-});
-$("starCheck").addEventListener("change",e=>{
-  $("star").classList.toggle("visible",e.target.checked);
-  scheduleSave();
-});
-
-function cube(name,from,to,uv){
-  const f=v=>({uv:v,texture:0});
-  return {
-    name,uuid:uid(),type:"cube",from,to,origin:[0,0,0],rotation:[0,0,0],
-    autouv:0,color:0,locked:false,export:true,
-    faces:{
-      north:f(uv.north),east:f(uv.east),south:f(uv.south),
-      west:f(uv.west),up:f(uv.up),down:f(uv.down)
-    }
-  };
-}
-function makeBbmodel(){
-  const d=active()?.data;
-  if(!d?.skin)throw Error("อัปโหลดสกิน PNG ก่อนส่งออกโมเดล");
-
-  const s=readShape();
-  const waist=s.waist/100,torso=s.torso/100,chest=s.chest/100;
-  const belly=s.belly/100,shoulders=s.shoulders/100,limbs=s.limbs/100,muscle=s.muscle/100;
-  const bodyW=4*waist*shoulders*(1+belly*.28);
-  const bodyD=2*torso*(1+belly*.55);
-  const bodyH=6*torso;
-  const armW=2*limbs*(1+muscle*.22);
-  const legW=2*limbs*(1+muscle*.22);
-
-  const headUV={north:[8,8,16,16],east:[0,8,8,16],south:[24,8,32,16],west:[16,8,24,16],up:[8,0,16,8],down:[16,0,24,8]};
-  const bodyUV={north:[20,20,28,32],east:[16,20,20,32],south:[32,20,40,32],west:[28,20,32,32],up:[20,16,28,20],down:[28,16,36,20]};
-  const armUV={north:[44,20,48,32],east:[40,20,44,32],south:[52,20,56,32],west:[48,20,52,32],up:[44,16,48,20],down:[48,16,52,20]};
-  const legUV={north:[4,20,8,32],east:[0,20,4,32],south:[12,20,16,32],west:[8,20,12,32],up:[4,16,8,20],down:[8,16,12,20]};
-
-  const chestCenterY=19.5,halfH=1.8*chest,halfW=1.45*chest;
-  const centerX=Math.max(1.6,bodyW*.43),frontZ=-bodyD,chestDepth=.85*chest;
-  const chestUV={
-    north:[20,20,24,24],east:[24,20,26,24],south:[20,24,24,28],
-    west:[26,20,28,24],up:[20,16,24,20],down:[24,16,28,20]
-  };
-  const chestUV2={
-    north:[24,20,28,24],east:[26,20,28,24],south:[24,24,28,28],
-    west:[24,20,26,24],up:[24,16,28,20],down:[20,16,24,20]
-  };
-
-  const elements=[
-    cube("Head",[-4,24,-4],[4,32,4],headUV),
-    cube("Body",[-bodyW,18-bodyH,-bodyD],[bodyW,18+bodyH,bodyD],bodyUV),
-    cube("Chest Left",[-centerX-halfW,chestCenterY-halfH,frontZ-chestDepth],[-centerX+halfW,chestCenterY+halfH,frontZ+.08],chestUV),
-    cube("Chest Right",[centerX-halfW,chestCenterY-halfH,frontZ-chestDepth],[centerX+halfW,chestCenterY+halfH,frontZ+.08],chestUV2),
-    cube("Right Arm",[-bodyW-armW,12,-2],[-bodyW,24,2],armUV),
-    cube("Left Arm",[bodyW,12,-2],[bodyW+armW,24,2],armUV),
-    cube("Right Leg",[-4,0,-2],[-4+legW,12,2],legUV),
-    cube("Left Leg",[4-legW,0,-2],[4,12,2],legUV)
-  ];
-  const group=uid();
-
-  return {
-    meta:{format_version:"4.10",model_format:"free",box_uv:false},
-    name:"ZEVX Figura Avatar",
-    model_identifier:"zevx_avatar",
-    geometry_name:"zevx_avatar",
-    visible_box:[1,1,0],
-    variable_placeholders:"",
-    resolution:{width:64,height:64},
-    elements,
-    groups:[{
-      name:"Avatar",origin:[0,0,0],color:0,uuid:group,export:true,
-      isOpen:true,locked:false,visibility:true,autouv:0,
-      children:elements.map(e=>e.uuid)
-    }],
-    outliner:[group],
-    textures:[{
-      uuid:uid(),id:"0",name:"skin.png",path:"skin.png",folder:"",
-      namespace:"",mode:"bitmap",saved:true,visible:true,particle:false,
-      render_mode:"default",uv_width:64,uv_height:64,source:d.skin
-    }],
-    animations:[]
-  };
-}
-
-$("exportModel").addEventListener("click",()=>{
-  try{
-    textFile("zevx-avatar.bbmodel",JSON.stringify(makeBbmodel(),null,2),"application/json");
-    $("figuraStatus").textContent="ส่งออกโมเดลแล้ว ตรวจใน Blockbench ก่อนใช้";
-  }catch(e){$("figuraStatus").textContent=e.message;}
-});
-$("exportSkin").addEventListener("click",async()=>{
-  const data=active()?.data.skin;
-  if(!data){$("figuraStatus").textContent="อัปโหลดสกินก่อน";return;}
-  dl("skin.png",await(await fetch(data)).blob());
-  $("figuraStatus").textContent="ส่งออกสกิน PNG แล้ว";
-});
-$("exportLua").addEventListener("click",()=>{
-  textFile("script.lua",$("luaEditor").value||"-- ZEVX Figura script\n");
-  $("figuraStatus").textContent="ส่งออกสคริปต์ Lua แล้ว";
-});
-$("exportZip").addEventListener("click",async()=>{
-  try{
-    saveNow();
-    const d=active()?.data;
-    if(!d?.skin)throw Error("อัปโหลดสกิน PNG ก่อนสร้างแพ็ก");
-
-    const zip=new JSZip();
-    zip.file("avatar.json",JSON.stringify({},null,2));
-    zip.file("zevx-avatar.bbmodel",JSON.stringify(makeBbmodel(),null,2));
-    zip.file("skin.png",await(await fetch(d.skin)).blob());
-    zip.file("script.lua",d.lua||"-- ZEVX Figura script\n");
-    zip.file("zevx-project.json",JSON.stringify({
-      format:"zevx-project",
-      projectName:active().name,
-      data:getProjectData()
-    },null,2));
-
-    dl("zevx-figura-avatar.zip",await zip.generateAsync({type:"blob"}));
-    $("figuraStatus").textContent=`สร้าง ZIP จากโปรเจกต์ “${active().name}” แล้ว`;
-  }catch(e){$("figuraStatus").textContent=e.message||"สร้าง ZIP ไม่สำเร็จ";}
-});
-$("exportProject").addEventListener("click",()=>{
-  saveNow();
-  textFile("zevx-project.json",JSON.stringify({format:"zevx-project",project:active()},null,2),"application/json");
-});
-$("importProject").addEventListener("click",()=>$("projectFile").click());
-$("projectFile").addEventListener("change",async e=>{
-  const f=e.target.files?.[0];
-  if(!f)return;
-  try{
-    const obj=JSON.parse(await f.text()),p=obj.project||obj;
-    const id=uid();
-    projects.push({
-      id,
-      name:p.name||f.name.replace(/\.json$/i,""),
-      createdAt:new Date().toISOString(),
-      updatedAt:new Date().toISOString(),
-      data:p.data||p
-    });
-    activeId=id;
-    updateProjectList();
-    await loadData(active().data);
-  }catch{
-    $("figuraStatus").textContent="ไฟล์โปรเจกต์ไม่ถูกต้อง";
-  }
-  e.target.value="";
-});
-
-function drawBg(ctx,w,h){
-  const k=scene.className.split("scene-")[1]||"void";
-  const c={
-    void:["#35204e","#0b0a11"],
-    aurora:["#174447","#0d0d18"],
-    sunset:["#653653","#130d18"],
-    studio:["#393751","#11111a"]
-  }[k];
-  const g=ctx.createLinearGradient(0,0,0,h);
-  g.addColorStop(0,c[0]);
-  g.addColorStop(1,c[1]);
-  ctx.fillStyle=g;
-  ctx.fillRect(0,0,w,h);
-  if($("starCheck").checked){
-    ctx.fillStyle="#f0d7ff";
-    ctx.font=`${Math.max(22,w*.045)}px sans-serif`;
-    ctx.fillText("✦",w*.84,h*.19);
-  }
-}
-$("shotBtn").addEventListener("click",()=>{
-  const out=document.createElement("canvas");
-  out.width=canvas.width;
-  out.height=canvas.height;
-  const ctx=out.getContext("2d");
-  if(!ctx)return;
-  drawBg(ctx,out.width,out.height);
-  ctx.filter=`brightness(${$("brightness").value}%)`;
-  ctx.drawImage(canvas,0,0);
-  ctx.filter="none";
-  out.toBlob(b=>b&&dl("zevx-preview.png",b),"image/png");
-});
-
-function playEmote(data){
-  cancelAnimationFrame(raf);
-  if(!data?.keyframes?.length)return;
-  const frames=[...data.keyframes].sort((a,b)=>a.time-b.time);
-  const start=performance.now();
-  const duration=Math.max(1,Number(frames.at(-1).time));
-
-  function tick(now){
-    let t=now-start;
-    if(data.loop)t%=duration;
-    let a=frames[0],b=frames.at(-1);
-    for(let i=0;i<frames.length-1;i++){
-      if(t>=frames[i].time&&t<=frames[i+1].time){
-        a=frames[i];b=frames[i+1];break;
+        if (name === "photo") drawPhoto();
       }
-    }
-    const f=Math.max(0,Math.min(1,(t-a.time)/Math.max(1,b.time-a.time)));
-    const p={};
-    for(const j of joints){
-      p[j]={};
-      for(const ax of axes){
-        const x=Number(a.pose?.[j]?.[ax]||0);
-        const y=Number(b.pose?.[j]?.[ax]||0);
-        p[j][ax]=x+(y-x)*f;
+
+      workspaceButtons.forEach(button => {
+        button.addEventListener("click", () => {
+          switchWorkspace(button.dataset.workspace);
+        });
+      });
+
+      function drawSkin() {
+        skinContext.clearRect(0, 0, skinCanvas.width, skinCanvas.height);
+        if (!skinImage) return;
+
+        const scale = Math.min(
+          skinCanvas.width / skinImage.width,
+          skinCanvas.height / skinImage.height
+        );
+        const width = skinImage.width * scale;
+        const height = skinImage.height * scale;
+
+        skinContext.imageSmoothingEnabled = false;
+        skinContext.drawImage(
+          skinImage,
+          (skinCanvas.width - width) / 2,
+          (skinCanvas.height - height) / 2,
+          width,
+          height
+        );
       }
-    }
-    writePose(p);
-    if(!data.loop&&t>=duration)return;
-    raf=requestAnimationFrame(tick);
-  }
-  raf=requestAnimationFrame(tick);
-}
-$("emoteFile").addEventListener("change",async e=>{
-  const f=e.target.files?.[0];
-  if(!f)return;
-  try{
-    const d=JSON.parse(await f.text());
-    if(d.format!=="zevx-emote"||!Array.isArray(d.keyframes)||!d.keyframes.length)throw 0;
-    emote=d;
-    $("emoteStatus").textContent="Emote นำเข้าแล้ว";
-  }catch{
-    $("emoteStatus").textContent="Emote JSON ไม่ถูกต้อง";
-  }
-});
-$("exampleEmote").addEventListener("click",()=>textFile(
-  "zevx-emote.json",
-  JSON.stringify({
-    format:"zevx-emote",
-    loop:false,
-    keyframes:[
-      {time:0,pose:poses.idle},
-      {time:500,pose:poses.wave},
-      {time:1000,pose:poses.idle}
-    ]
-  },null,2),
-  "application/json"
-));
-$("playEmote").addEventListener("click",()=>{
-  emote?playEmote(emote):$("emoteStatus").textContent="เลือกไฟล์ Emote JSON ก่อน";
-});
-$("stopEmote").addEventListener("click",()=>cancelAnimationFrame(raf));
 
-$("luaTemplate").addEventListener("click",()=>{
-  $("luaEditor").value="-- ZEVX Studio Figura Lua\nfunction tick()\n  -- Add Figura behavior here\nend\n";
-  scheduleSave();
-});
-$("luaFile").addEventListener("change",async e=>{
-  const f=e.target.files?.[0];
-  if(f){
-    $("luaEditor").value=await f.text();
-    scheduleSave();
-  }
-});
-$("luaEditor").addEventListener("input",scheduleSave);
-$("checkLua").addEventListener("click",()=>{
-  const stack=[],pair={"(":")","[":"]","{":"}"};
-  for(const c of $("luaEditor").value){
-    if(pair[c])stack.push(pair[c]);
-    else if([")","]","}"].includes(c)&&stack.pop()!==c){
-      $("scriptStatus").textContent="วงเล็บไม่ตรงกัน";
-      return;
-    }
-  }
-  $("scriptStatus").textContent=stack.length
-    ?"มีวงเล็บเปิดที่ยังไม่ปิด"
-    :"วงเล็บตรงกันเบื้องต้น (ไม่ใช่การตรวจ Lua เต็มรูปแบบ)";
-});
+      skinFile.addEventListener("change", event => {
+        const file = event.target.files && event.target.files[0];
+        if (!file) return;
 
-function resize(){
-  if(scene.clientWidth&&scene.clientHeight)viewer.setSize(scene.clientWidth,scene.clientHeight);
-}
-new ResizeObserver(resize).observe(scene);
-window.addEventListener("resize",resize);
+        if (file.type !== "image/png") {
+          status.textContent = "กรุณาเลือกไฟล์ PNG";
+          event.target.value = "";
+          return;
+        }
 
-try{
-  projects=JSON.parse(localStorage.getItem(STORE)||"[]");
-}catch{
-  projects=[];
-}
-if(!Array.isArray(projects))projects=[];
-activeId=localStorage.getItem(ACTIVE);
+        const image = new Image();
 
-if(!projects.length){
-  const id=uid();
-  projects=[{
-    id,
-    name:"โปรเจกต์แรก",
-    createdAt:new Date().toISOString(),
-    updatedAt:new Date().toISOString(),
-    data:{
-      model:"default",
-      scene:"void",
-      pose:{},
-      shape:{...shapeDefaults},
-      physics:{...PHYSICS_DEFAULTS},
-      lua:"",
-      brightness:100,
-      star:false,
-      skin:null,
-      skinName:""
-    }
-  }];
-  activeId=id;
-}
-if(!projects.some(p=>p.id===activeId))activeId=projects[0].id;
+        image.onload = () => {
+          skinImage = image;
+          drawSkin();
+          drawPhoto();
+          status.textContent =
+            `โหลด ${file.name} แล้ว (${image.width} × ${image.height})`;
+        };
 
-updateProjectList();
-loadData(active()?.data||{});
-physicsFrameId=requestAnimationFrame(physicsTick);
+        image.onerror = () => {
+          status.textContent = "เปิดไฟล์ภาพไม่สำเร็จ กรุณาลองเลือกไฟล์ PNG อื่น";
+        };
 
-window.addEventListener("beforeunload",()=>{
-  clearTimeout(saveTimer);
-  cancelAnimationFrame(physicsFrameId);
-  saveNow();
-  if(skinUrl)URL.revokeObjectURL(skinUrl);
-  viewer.dispose();
-});
-</script>
+        image.src = URL.createObjectURL(file);
+      });
+
+      document.querySelectorAll(".scene-button").forEach(button => {
+        button.addEventListener("click", () => {
+          currentScene = button.dataset.scene;
+          document.querySelectorAll(".scene-button").forEach(item => {
+            item.classList.toggle("active", item === button);
+          });
+          drawPhoto();
+        });
+      });
+
+      function drawPhoto() {
+        const backgrounds = {
+          void: ["#693e9b", "#0b0a11"],
+          aurora: ["#31dfc0", "#10121d"],
+          sunset: ["#ffad6b", "#1a1021"]
+        };
+
+        const colors = backgrounds[currentScene] || backgrounds.void;
+        const gradient = photoContext.createLinearGradient(
+          0, 0, 0, photoCanvas.height
+        );
+
+        gradient.addColorStop(0, colors[0]);
+        gradient.addColorStop(1, colors[1]);
+        photoContext.fillStyle = gradient;
+        photoContext.fillRect(0, 0, photoCanvas.width, photoCanvas.height);
+
+        if (skinImage) {
+          const scale = Math.min(
+            photoCanvas.width * 0.75 / skinImage.width,
+            photoCanvas.height * 0.75 / skinImage.height
+          );
+          const width = skinImage.width * scale;
+          const height = skinImage.height * scale;
+
+          photoContext.imageSmoothingEnabled = false;
+          photoContext.drawImage(
+            skinImage,
+            (photoCanvas.width - width) / 2,
+            (photoCanvas.height - height) / 2,
+            width,
+            height
+          );
+        } else {
+          photoContext.fillStyle = "#ffffff";
+          photoContext.font = "18px system-ui, sans-serif";
+          photoContext.textAlign = "center";
+          photoContext.fillText(
+            "อัปโหลดสกินก่อน",
+            photoCanvas.width / 2,
+            photoCanvas.height / 2
+          );
+        }
+      }
+
+      document.getElementById("downloadButton").addEventListener("click", () => {
+        drawPhoto();
+        photoCanvas.toBlob(blob => {
+          if (!blob) {
+            status.textContent = "สร้างภาพไม่สำเร็จ";
+            return;
+          }
+
+          const link = document.createElement("a");
+          link.href = URL.createObjectURL(blob);
+          link.download = "zevx-preview.png";
+          link.click();
+          setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+        }, "image/png");
+      });
+
+      drawPhoto();
+    })();
+  </script>
 </body>
 </html>
