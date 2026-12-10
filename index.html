@@ -4,477 +4,563 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>ZEVX Studio</title>
+
   <style>
-    * { box-sizing: border-box; }
+    * {
+      box-sizing: border-box;
+    }
+
+    :root {
+      color-scheme: dark;
+      --bg: #0b0912;
+      --panel: #15111f;
+      --panel2: #1d182a;
+      --line: #433657;
+      --text: #f5f1ff;
+      --muted: #b8aec9;
+      --purple: #a27aff;
+      --green: #91e7ba;
+      --red: #ff9d9d;
+    }
+
     body {
       margin: 0;
       min-height: 100vh;
-      color: #f5f1ff;
-      background: #0b0912;
+      color: var(--text);
+      background:
+        radial-gradient(ellipse at 15% 0%, #321d50 0, transparent 34%),
+        radial-gradient(ellipse at 90% 12%, #24163c 0, transparent 32%),
+        var(--bg);
       font: 15px/1.5 system-ui, sans-serif;
     }
-    header, main { width: min(100% - 28px, 1100px); margin: auto; }
+
+    button,
+    input,
+    select {
+      font: inherit;
+    }
+
+    button {
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    header,
+    main {
+      width: min(100% - 28px, 1200px);
+      margin-inline: auto;
+    }
+
     header {
-      padding: 18px 0;
-      border-bottom: 1px solid #332944;
+      padding: 16px 0;
+      border-bottom: 1px solid #ffffff1c;
       font-size: 20px;
       font-weight: 800;
     }
-    main { padding: 24px 0 40px; }
-    h1 { margin: 0 0 6px; font-size: clamp(24px, 5vw, 34px); }
-    h2 { margin: 0 0 12px; font-size: 19px; }
-    p { color: #b8aec9; }
-    .nav, .tabs, .actions {
+
+    main {
+      padding: 24px 0 40px;
+    }
+
+    h1 {
+      margin: 0 0 6px;
+      font-size: clamp(24px, 5vw, 36px);
+    }
+
+    h2 {
+      margin: 0;
+      font-size: 18px;
+    }
+
+    p {
+      color: var(--muted);
+    }
+
+    .nav,
+    .button-row,
+    .scene-options {
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
-      margin: 16px 0;
     }
-    button, .upload {
-      padding: 10px 14px;
-      color: #f5f1ff;
-      background: #1d182a;
-      border: 1px solid #433657;
-      border-radius: 9px;
-      font: inherit;
+
+    .nav {
+      margin: 18px 0 14px;
+    }
+
+    .button,
+    .upload,
+    .scene-button {
+      min-height: 40px;
+      padding: 9px 13px;
+      color: var(--text);
+      background: var(--panel2);
+      border: 1px solid var(--line);
+      border-radius: 10px;
       cursor: pointer;
     }
-    button:hover, .upload:hover { border-color: #a27aff; }
-    button.active {
-      background: #38265b;
-      border-color: #a27aff;
+
+    .button:hover,
+    .upload:hover,
+    .scene-button:hover {
+      border-color: var(--purple);
     }
+
+    .button.active,
+    .scene-button.active {
+      border-color: var(--purple);
+      background: #8e68d933;
+    }
+
+    .button.primary {
+      border-color: transparent;
+      background: linear-gradient(135deg, #a27aff, #7046cf);
+      font-weight: 700;
+    }
+
     .panel {
       padding: 18px;
-      border: 1px solid #332944;
-      border-radius: 14px;
-      background: #15111f;
+      border: 1px solid #ffffff1c;
+      border-radius: 16px;
+      background: linear-gradient(145deg, #191423, #100e17);
+      box-shadow: 0 18px 60px #0003;
     }
-    .workspace { display: none; }
-    .workspace.active { display: block; }
-    .tab-page { display: none; }
-    .tab-page.active { display: block; }
-    .preview {
-      display: grid;
-      min-height: 300px;
-      place-items: center;
-      overflow: hidden;
-      border: 1px solid #433657;
-      border-radius: 12px;
-      background: radial-gradient(ellipse, #38265b, #100e17 70%);
+
+    .workspace-controls {
+      display: none;
     }
-    canvas {
+
+    .workspace-controls.active {
       display: block;
-      max-width: 100%;
-      max-height: 60vh;
-      image-rendering: pixelated;
     }
-    .upload input { display: none; }
-    #status { min-height: 24px; color: #91e7ba; }
-    .hint { font-size: 13px; }
+
+    .toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .upload input {
+      display: none;
+    }
+
+    select {
+      min-height: 40px;
+      padding: 8px 10px;
+      color: var(--text);
+      background: var(--panel2);
+      border: 1px solid var(--line);
+      border-radius: 9px;
+    }
+
+    .stage {
+      position: relative;
+      height: min(68vh, 650px);
+      min-height: 360px;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 13px;
+      background: #171124;
+      isolation: isolate;
+    }
+
+    .stage::before {
+      position: absolute;
+      z-index: -1;
+      inset: 0;
+      content: "";
+      background:
+        radial-gradient(ellipse at 50% 42%, #693e9b75, transparent 43%),
+        linear-gradient(160deg, #171020, #0b0a11 78%);
+    }
+
+    .stage.scene-aurora::before {
+      background:
+        radial-gradient(ellipse at 20% 34%, #31dfc039, transparent 40%),
+        radial-gradient(ellipse at 78% 35%, #ad50f04c, transparent 39%),
+        linear-gradient(150deg, #11182a, #0c0b16 80%);
+    }
+
+    .stage.scene-sunset::before {
+      background:
+        radial-gradient(ellipse at 50% 50%, #ff9b633b, transparent 40%),
+        linear-gradient(160deg, #28152d, #100c17 76%);
+    }
+
+    .stage.scene-studio::before {
+      background:
+        radial-gradient(ellipse at 50% 38%, #aaa5e42c, transparent 48%),
+        linear-gradient(180deg, #242339, #11111a 78%);
+    }
+
+    #skinCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+    }
+
+    .stage-label {
+      position: absolute;
+      left: 12px;
+      bottom: 12px;
+      padding: 6px 9px;
+      border: 1px solid #ffffff24;
+      border-radius: 8px;
+      background: #0c0912bb;
+      color: var(--muted);
+      font-size: 12px;
+      pointer-events: none;
+    }
+
+    #status {
+      min-height: 24px;
+      margin: 10px 0;
+      color: var(--green);
+      overflow-wrap: anywhere;
+    }
+
+    #status.error {
+      color: var(--red);
+    }
+
+    .hint {
+      margin-bottom: 0;
+      font-size: 13px;
+    }
+
+    .scene-button {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .swatch {
+      width: 28px;
+      height: 18px;
+      border-radius: 5px;
+    }
+
+    .swatch.void {
+      background: linear-gradient(120deg, #693e9b, #0b0a11);
+    }
+
+    .swatch.aurora {
+      background: linear-gradient(120deg, #31dfc0, #8e4ddb, #10121d);
+    }
+
+    .swatch.sunset {
+      background: linear-gradient(120deg, #ffad6b, #d94caa, #1a1021);
+    }
+
+    .swatch.studio {
+      background: linear-gradient(120deg, #aaa5e4, #26243a, #11111a);
+    }
+
+    @media (max-width: 600px) {
+      header,
+      main {
+        width: min(100% - 20px, 1200px);
+      }
+
+      .panel {
+        padding: 13px;
+      }
+
+      .stage {
+        min-height: 320px;
+        height: 55vh;
+      }
+    }
   </style>
 </head>
+
 <body>
   <header>ZEVX Studio</header>
 
   <main>
     <h1>จัดการตัวละครและสร้างภาพ</h1>
-    <p>เลือกพื้นที่ทำงาน แล้วอัปโหลดสกิน PNG เพื่อดูไฟล์ภาพ</p>
+    <p>อัปโหลดสกิน Minecraft แล้วดูตัวละครในพรีวิว 3D</p>
 
     <nav class="nav" aria-label="เลือกพื้นที่ทำงาน">
-      <button type="button" class="workspace-button active" data-workspace="figura">
+      <button
+        class="button active"
+        type="button"
+        data-workspace-button="figura">
         Figura Creator
       </button>
-      <button type="button" class="workspace-button" data-workspace="photo">
+      <button
+        class="button"
+        type="button"
+        data-workspace-button="photo">
         จัดฉากและถ่ายภาพ
       </button>
     </nav>
 
-    <section id="figura" class="workspace active">
-      <div class="panel">
-        <h2>Figura Creator</h2>
-        <p>อัปโหลดสกิน Minecraft รูปแบบ PNG</p>
-
-        <label class="upload">
-          เลือกไฟล์สกิน PNG
-          <input id="skinFile" type="file" accept="image/png">
-        </label>
-
-        <p id="status" role="status">ยังไม่ได้เลือกสกิน</p>
-
-        <div class="preview">
-          <canvas id="skinCanvas" width="512" height="512"></canvas>
+    <section class="panel">
+      <div class="toolbar">
+        <div>
+          <h2 id="workspaceTitle">Figura Creator</h2>
+          <div id="status" role="status" aria-live="polite">
+            กำลังโหลดระบบพรีวิว 3D…
+          </div>
         </div>
 
-        <p class="hint">ตัวอย่างนี้แสดงภาพพื้นผิวสกิน ไม่ใช่พรีวิวโมเดล 3D</p>
+        <div id="figuraControls" class="workspace-controls active">
+          <label class="upload">
+            เลือกไฟล์สกิน PNG
+            <input id="skinFile" type="file" accept="image/png">
+          </label>
+
+          <select id="modelType" aria-label="แบบแขน">
+            <option value="default">Steve — แขนปกติ</option>
+            <option value="slim">Alex — แขน Slim</option>
+          </select>
+        </div>
+
+        <div id="photoControls" class="workspace-controls">
+          <div class="scene-options" aria-label="เลือกฉาก">
+            <button class="scene-button active" type="button" data-scene="void">
+              <span class="swatch void"></span>Violet Void
+            </button>
+            <button class="scene-button" type="button" data-scene="aurora">
+              <span class="swatch aurora"></span>Aurora
+            </button>
+            <button class="scene-button" type="button" data-scene="sunset">
+              <span class="swatch sunset"></span>Neon Sunset
+            </button>
+            <button class="scene-button" type="button" data-scene="studio">
+              <span class="swatch studio"></span>Soft Studio
+            </button>
+          </div>
+        </div>
       </div>
-    </section>
 
-    <section id="photo" class="workspace">
-      <div class="panel">
-        <h2>จัดฉากและถ่ายภาพ</h2>
-
-        <div class="tabs" aria-label="เลือกฉาก">
-          <button type="button" class="scene-button active" data-scene="void">
-            Violet Void
-          </button>
-          <button type="button" class="scene-button" data-scene="aurora">
-            Aurora
-          </button>
-          <button type="button" class="scene-button" data-scene="sunset">
-            Neon Sunset
-          </button>
+      <div class="stage scene-void" id="stage">
+        <canvas id="skinCanvas"></canvas>
+        <div class="stage-label">
+          ลากเพื่อหมุน · ล้อเมาส์หรือบีบนิ้วเพื่อซูม
         </div>
-
-        <div class="preview" id="photoPreview">
-          <canvas id="photoCanvas" width="512" height="512"></canvas>
-        </div>
-
-        <div class="actions">
-          <button type="button" id="downloadButton">ดาวน์โหลดภาพ PNG</button>
-        </div>
-        <p class="hint">อัปโหลดสกินในหน้า Figura Creator ก่อนดาวน์โหลดภาพ</p>
       </div>
+
+      <div class="button-row" style="margin-top: 12px">
+        <button class="button" type="button" data-camera="front">ด้านหน้า</button>
+        <button class="button" type="button" data-camera="side">ด้านข้าง</button>
+        <button class="button" type="button" data-camera="reset">รีเซ็ตกล้อง</button>
+        <button class="button primary" type="button" id="downloadButton">
+          ดาวน์โหลดภาพ PNG
+        </button>
+      </div>
+
+      <p class="hint">
+        การหมุนและซูมทำได้โดยลากและใช้ล้อเมาส์ หรือบีบนิ้วบนจอสัมผัส
+      </p>
     </section>
   </main>
 
-  <script>
-    (() => {
-      const workspaceButtons = document.querySelectorAll(".workspace-button");
-      const workspaces = document.querySelectorAll(".workspace");
-      const skinFile = document.getElementById("skinFile");
-      const status = document.getElementById("status");
-      const skinCanvas = document.getElementById("skinCanvas");
-      const skinContext = skinCanvas.getContext("2d");
-      const photoCanvas = document.getElementById("photoCanvas");
-      const photoContext = photoCanvas.getContext("2d");
-      const photoPreview = document.getElementById("photoPreview");
+  <script type="module">
+    const status = document.getElementById("status");
+    const stage = document.getElementById("stage");
+    const canvas = document.getElementById("skinCanvas");
+    const skinFile = document.getElementById("skinFile");
+    const modelType = document.getElementById("modelType");
+    const workspaceTitle = document.getElementById("workspaceTitle");
+    const figuraControls = document.getElementById("figuraControls");
+    const photoControls = document.getElementById("photoControls");
 
-      let skinImage = null;
-      let currentScene = "void";
+    let viewer = null;
+    let skinUrl = null;
+    let currentScene = "void";
 
-      function switchWorkspace(name) {
-        workspaceButtons.forEach(button => {
-          button.classList.toggle("active", button.dataset.workspace === name);
-        });
+    function showStatus(message, isError = false) {
+      status.textContent = message;
+      status.classList.toggle("error", isError);
+    }
 
-        workspaces.forEach(section => {
-          section.classList.toggle("active", section.id === name);
-        });
+    function setWorkspace(name) {
+      const photo = name === "photo";
 
-        if (name === "photo") drawPhoto();
-      }
-
-      workspaceButtons.forEach(button => {
-        button.addEventListener("click", () => {
-          switchWorkspace(button.dataset.workspace);
-        });
+      document.querySelectorAll("[data-workspace-button]").forEach(button => {
+        button.classList.toggle(
+          "active",
+          button.dataset.workspaceButton === (photo ? "photo" : "figura")
+        );
       });
 
-      function drawSkin() {
-        skinContext.clearRect(0, 0, skinCanvas.width, skinCanvas.height);
-        if (!skinImage) return;
+      figuraControls.classList.toggle("active", !photo);
+      photoControls.classList.toggle("active", photo);
+      workspaceTitle.textContent = photo
+        ? "จัดฉากและถ่ายภาพ"
+        : "Figura Creator";
 
-        const scale = Math.min(
-          skinCanvas.width / skinImage.width,
-          skinCanvas.height / skinImage.height
-        );
-        const width = skinImage.width * scale;
-        const height = skinImage.height * scale;
+      requestAnimationFrame(resizeViewer);
+    }
 
-        skinContext.imageSmoothingEnabled = false;
-        skinContext.drawImage(
-          skinImage,
-          (skinCanvas.width - width) / 2,
-          (skinCanvas.height - height) / 2,
-          width,
-          height
-        );
-      }
+    document.querySelectorAll("[data-workspace-button]").forEach(button => {
+      button.addEventListener("click", () => {
+        setWorkspace(button.dataset.workspaceButton);
+      });
+    });
 
-      skinFile.addEventListener("change", event => {
-        const file = event.target.files && event.target.files[0];
-        if (!file) return;
+    function resizeViewer() {
+      if (!viewer) return;
 
-        if (file.type !== "image/png") {
-          status.textContent = "กรุณาเลือกไฟล์ PNG";
-          event.target.value = "";
+      const width = Math.max(1, stage.clientWidth);
+      const height = Math.max(1, stage.clientHeight);
+      viewer.setSize(width, height);
+    }
+
+    document.querySelectorAll("[data-scene]").forEach(button => {
+      button.addEventListener("click", () => {
+        currentScene = button.dataset.scene;
+        stage.className = `stage scene-${currentScene}`;
+
+        document.querySelectorAll("[data-scene]").forEach(item => {
+          item.classList.toggle("active", item === button);
+        });
+      });
+    });
+
+    document.querySelectorAll("[data-camera]").forEach(button => {
+      button.addEventListener("click", () => {
+        if (!viewer) return;
+
+        const camera = button.dataset.camera;
+
+        if (camera === "reset") {
+          viewer.controls.reset();
           return;
         }
 
-        const image = new Image();
-
-        image.onload = () => {
-          skinImage = image;
-          drawSkin();
-          drawPhoto();
-          status.textContent =
-            `โหลด ${file.name} แล้ว (${image.width} × ${image.height})`;
-        };
-
-        image.onerror = () => {
-          status.textContent = "เปิดไฟล์ภาพไม่สำเร็จ กรุณาลองเลือกไฟล์ PNG อื่น";
-        };
-
-        image.src = URL.createObjectURL(file);
-      });
-
-      document.querySelectorAll(".scene-button").forEach(button => {
-        button.addEventListener("click", () => {
-          currentScene = button.dataset.scene;
-          document.querySelectorAll(".scene-button").forEach(item => {
-            item.classList.toggle("active", item === button);
-          });
-          drawPhoto();
-        });
-      });
-
-      function drawPhoto() {
-        const backgrounds = {
-          void: ["#693e9b", "#0b0a11"],
-          aurora: ["#31dfc0", "#10121d"],
-          sunset: ["#ffad6b", "#1a1021"]
-        };
-
-        const colors = backgrounds[currentScene] || backgrounds.void;
-        const gradient = photoContext.createLinearGradient(
-          0, 0, 0, photoCanvas.height
-        );
-
-        gradient.addColorStop(0, colors[0]);
-        gradient.addColorStop(1, colors[1]);
-        photoContext.fillStyle = gradient;
-        photoContext.fillRect(0, 0, photoCanvas.width, photoCanvas.height);
-
-        if (skinImage) {
-          const scale = Math.min(
-            photoCanvas.width * 0.75 / skinImage.width,
-            photoCanvas.height * 0.75 / skinImage.height
-          );
-          const width = skinImage.width * scale;
-          const height = skinImage.height * scale;
-
-          photoContext.imageSmoothingEnabled = false;
-          photoContext.drawImage(
-            skinImage,
-            (photoCanvas.width - width) / 2,
-            (photoCanvas.height - height) / 2,
-            width,
-            height
-          );
-        } else {
-          photoContext.fillStyle = "#ffffff";
-          photoContext.font = "18px system-ui, sans-serif";
-          photoContext.textAlign = "center";
-          photoContext.fillText(
-            "อัปโหลดสกินก่อน",
-            photoCanvas.width / 2,
-            photoCanvas.height / 2
-          );
+        if (camera === "front") {
+          viewer.camera.position.set(0, 16, 40);
+        } else if (camera === "side") {
+          viewer.camera.position.set(40, 16, 0);
         }
-      }
 
-      document.getElementById("downloadButton").addEventListener("click", () => {
-        drawPhoto();
-        photoCanvas.toBlob(blob => {
-          if (!blob) {
-            status.textContent = "สร้างภาพไม่สำเร็จ";
-            return;
-          }
-
-          const link = document.createElement("a");
-          link.href = URL.createObjectURL(blob);
-          link.download = "zevx-preview.png";
-          link.click();
-          setTimeout(() => URL.revokeObjectURL(link.href), 1000);
-        }, "image/png");
+        viewer.camera.lookAt(0, 0, 0);
+        viewer.controls.update();
       });
-
-      drawPhoto();
-    })();
-  </script>
-  <script type="module">
-  const workspaceButtons = document.querySelectorAll(".workspace-button");
-  const workspaces = document.querySelectorAll(".workspace");
-  const skinFile = document.getElementById("skinFile");
-  const status = document.getElementById("status");
-  const skinCanvas = document.getElementById("skinCanvas");
-  const photoCanvas = document.getElementById("photoCanvas");
-  const photoContext = photoCanvas.getContext("2d");
-
-  let viewer = null;
-  let skinUrl = null;
-  let currentScene = "void";
-
-  function switchWorkspace(name) {
-    workspaceButtons.forEach(button => {
-      button.classList.toggle("active", button.dataset.workspace === name);
     });
 
-    workspaces.forEach(section => {
-      section.classList.toggle("active", section.id === name);
-    });
+    async function loadSkin(file) {
+      if (!viewer || !file) return;
 
-    if (name === "photo") drawPhoto();
-    resizeViewer();
-  }
-
-  workspaceButtons.forEach(button => {
-    button.addEventListener("click", () => {
-      switchWorkspace(button.dataset.workspace);
-    });
-  });
-
-  function drawPhoto() {
-    const backgrounds = {
-      void: ["#693e9b", "#0b0a11"],
-      aurora: ["#31dfc0", "#10121d"],
-      sunset: ["#ffad6b", "#1a1021"]
-    };
-
-    const colors = backgrounds[currentScene] || backgrounds.void;
-    const gradient = photoContext.createLinearGradient(
-      0, 0, 0, photoCanvas.height
-    );
-
-    gradient.addColorStop(0, colors[0]);
-    gradient.addColorStop(1, colors[1]);
-    photoContext.fillStyle = gradient;
-    photoContext.fillRect(0, 0, photoCanvas.width, photoCanvas.height);
-
-    if (skinCanvas.width > 0 && viewer) {
-      photoContext.drawImage(
-        skinCanvas,
-        0, 0,
-        photoCanvas.width,
-        photoCanvas.height
-      );
-    } else {
-      photoContext.fillStyle = "#ffffff";
-      photoContext.font = "18px system-ui, sans-serif";
-      photoContext.textAlign = "center";
-      photoContext.fillText(
-        "อัปโหลดสกินก่อน",
-        photoCanvas.width / 2,
-        photoCanvas.height / 2
-      );
-    }
-  }
-
-  function resizeViewer() {
-    if (!viewer) return;
-
-    const container = skinCanvas.parentElement;
-    const width = Math.max(1, container.clientWidth);
-    const height = Math.max(1, Math.min(container.clientHeight, 560));
-
-    viewer.setSize(width, height);
-
-    if (document.getElementById("photo")?.classList.contains("active")) {
-      drawPhoto();
-    }
-  }
-
-  document.querySelectorAll(".scene-button").forEach(button => {
-    button.addEventListener("click", () => {
-      currentScene = button.dataset.scene;
-
-      document.querySelectorAll(".scene-button").forEach(item => {
-        item.classList.toggle("active", item === button);
-      });
-
-      drawPhoto();
-    });
-  });
-
-  skinFile.addEventListener("change", async event => {
-    const file = event.target.files?.[0];
-    if (!file) return;
-
-    if (file.type !== "image/png") {
-      status.textContent = "กรุณาเลือกไฟล์ PNG";
-      event.target.value = "";
-      return;
-    }
-
-    status.textContent = "กำลังโหลดสกิน…";
-
-    try {
-      await viewerReady;
-
-      const newUrl = URL.createObjectURL(file);
-      await viewer.loadSkin(newUrl);
-
-      if (skinUrl) URL.revokeObjectURL(skinUrl);
-      skinUrl = newUrl;
-
-      status.textContent = `โหลด ${file.name} แล้ว`;
-      drawPhoto();
-    } catch (error) {
-      console.error(error);
-      status.textContent = "โหลดสกินไม่สำเร็จ ตรวจ Console เพื่อดูรายละเอียด";
-    }
-  });
-
-  document.getElementById("downloadButton").addEventListener("click", () => {
-    drawPhoto();
-
-    photoCanvas.toBlob(blob => {
-      if (!blob) {
-        status.textContent = "สร้างภาพไม่สำเร็จ";
+      if (file.type !== "image/png") {
+        showStatus("กรุณาเลือกไฟล์ PNG", true);
         return;
       }
 
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement("a");
-      link.href = url;
-      link.download = "zevx-preview.png";
-      link.click();
+      showStatus("กำลังโหลดสกิน…");
+      const nextUrl = URL.createObjectURL(file);
 
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
-    }, "image/png");
-  });
+      try {
+        await viewer.loadSkin(nextUrl, { model: modelType.value });
 
-  const viewerReady = (async () => {
+        if (skinUrl) URL.revokeObjectURL(skinUrl);
+        skinUrl = nextUrl;
+        showStatus(`โหลด ${file.name} แล้ว`);
+      } catch (error) {
+        URL.revokeObjectURL(nextUrl);
+        console.error(error);
+        showStatus(
+          `โหลดสกินไม่สำเร็จ: ${error?.message || String(error)}`,
+          true
+        );
+      }
+    }
+
+    skinFile.addEventListener("change", event => {
+      loadSkin(event.target.files?.[0]);
+    });
+
+    modelType.addEventListener("change", async () => {
+      if (!skinUrl || !viewer) return;
+
+      try {
+        await viewer.loadSkin(skinUrl, { model: modelType.value });
+        showStatus("เปลี่ยนแบบแขนแล้ว");
+      } catch (error) {
+        console.error(error);
+        showStatus(
+          `เปลี่ยนแบบแขนไม่สำเร็จ: ${error?.message || String(error)}`,
+          true
+        );
+      }
+    });
+
+    document.getElementById("downloadButton").addEventListener("click", () => {
+      if (!viewer) {
+        showStatus("ระบบพรีวิว 3D ยังไม่พร้อม", true);
+        return;
+      }
+
+      try {
+        canvas.toBlob(blob => {
+          if (!blob) {
+            showStatus("สร้างภาพไม่ได้ ลองรีโหลดหน้าเว็บอีกครั้ง", true);
+            return;
+          }
+
+          const url = URL.createObjectURL(blob);
+          const link = document.createElement("a");
+          link.href = url;
+          link.download = "zevx-preview.png";
+          link.click();
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+        }, "image/png");
+      } catch (error) {
+        showStatus(
+          `ดาวน์โหลดภาพไม่สำเร็จ: ${error?.message || String(error)}`,
+          true
+        );
+      }
+    });
+
     try {
-      const { SkinViewer, createOrbitControls } =
-        await import("https://esm.sh/skinview3d@3.0.0");
-
-      const container = skinCanvas.parentElement;
+      const { SkinViewer } = await import(
+        "https://cdn.jsdelivr.net/npm/skinview3d@3.0.0/+esm"
+      );
 
       viewer = new SkinViewer({
-        canvas: skinCanvas,
-        width: Math.max(1, container.clientWidth),
-        height: Math.max(1, container.clientHeight)
+        canvas,
+        width: Math.max(1, stage.clientWidth),
+        height: Math.max(1, stage.clientHeight),
+        background: null,
+        rendererOptions: {
+          alpha: true,
+          antialias: true,
+          preserveDrawingBuffer: true
+        }
       });
 
-      viewer.background = null;
-      viewer.controls = createOrbitControls(viewer);
       viewer.controls.enableRotate = true;
       viewer.controls.enableZoom = true;
       viewer.controls.enablePan = false;
 
       if ("ResizeObserver" in window) {
-        new ResizeObserver(resizeViewer).observe(container);
+        new ResizeObserver(resizeViewer).observe(stage);
       }
 
       window.addEventListener("resize", resizeViewer);
       resizeViewer();
-      drawPhoto();
+      showStatus("ระบบพรีวิว 3D พร้อมแล้ว — เลือกไฟล์สกิน PNG");
+
     } catch (error) {
-      console.error("โหลด skinview3d ไม่สำเร็จ:", error);
-      status.textContent =
-        "โหลดระบบพรีวิว 3D ไม่สำเร็จ ตรวจการเชื่อมต่ออินเทอร์เน็ตแล้วรีโหลดหน้า";
-      throw error;
+      console.error("โหลดระบบพรีวิว 3D ไม่สำเร็จ:", error);
+      showStatus(
+        `โหลดระบบพรีวิว 3D ไม่สำเร็จ: ${error?.message || String(error)}`,
+        true
+      );
     }
-  })();
 
-  viewerReady.catch(() => {});
-
-  window.addEventListener("beforeunload", () => {
-    if (skinUrl) URL.revokeObjectURL(skinUrl);
-    if (viewer) viewer.dispose();
-  });
+    window.addEventListener("beforeunload", () => {
+      if (skinUrl) URL.revokeObjectURL(skinUrl);
+      if (viewer) viewer.dispose();
+    });
   </script>
 </body>
 </html>
