@@ -293,5 +293,188 @@
       drawPhoto();
     })();
   </script>
+  <script type="module">
+  const workspaceButtons = document.querySelectorAll(".workspace-button");
+  const workspaces = document.querySelectorAll(".workspace");
+  const skinFile = document.getElementById("skinFile");
+  const status = document.getElementById("status");
+  const skinCanvas = document.getElementById("skinCanvas");
+  const photoCanvas = document.getElementById("photoCanvas");
+  const photoContext = photoCanvas.getContext("2d");
+
+  let viewer = null;
+  let skinUrl = null;
+  let currentScene = "void";
+
+  function switchWorkspace(name) {
+    workspaceButtons.forEach(button => {
+      button.classList.toggle("active", button.dataset.workspace === name);
+    });
+
+    workspaces.forEach(section => {
+      section.classList.toggle("active", section.id === name);
+    });
+
+    if (name === "photo") drawPhoto();
+    resizeViewer();
+  }
+
+  workspaceButtons.forEach(button => {
+    button.addEventListener("click", () => {
+      switchWorkspace(button.dataset.workspace);
+    });
+  });
+
+  function drawPhoto() {
+    const backgrounds = {
+      void: ["#693e9b", "#0b0a11"],
+      aurora: ["#31dfc0", "#10121d"],
+      sunset: ["#ffad6b", "#1a1021"]
+    };
+
+    const colors = backgrounds[currentScene] || backgrounds.void;
+    const gradient = photoContext.createLinearGradient(
+      0, 0, 0, photoCanvas.height
+    );
+
+    gradient.addColorStop(0, colors[0]);
+    gradient.addColorStop(1, colors[1]);
+    photoContext.fillStyle = gradient;
+    photoContext.fillRect(0, 0, photoCanvas.width, photoCanvas.height);
+
+    if (skinCanvas.width > 0 && viewer) {
+      photoContext.drawImage(
+        skinCanvas,
+        0, 0,
+        photoCanvas.width,
+        photoCanvas.height
+      );
+    } else {
+      photoContext.fillStyle = "#ffffff";
+      photoContext.font = "18px system-ui, sans-serif";
+      photoContext.textAlign = "center";
+      photoContext.fillText(
+        "อัปโหลดสกินก่อน",
+        photoCanvas.width / 2,
+        photoCanvas.height / 2
+      );
+    }
+  }
+
+  function resizeViewer() {
+    if (!viewer) return;
+
+    const container = skinCanvas.parentElement;
+    const width = Math.max(1, container.clientWidth);
+    const height = Math.max(1, Math.min(container.clientHeight, 560));
+
+    viewer.setSize(width, height);
+
+    if (document.getElementById("photo")?.classList.contains("active")) {
+      drawPhoto();
+    }
+  }
+
+  document.querySelectorAll(".scene-button").forEach(button => {
+    button.addEventListener("click", () => {
+      currentScene = button.dataset.scene;
+
+      document.querySelectorAll(".scene-button").forEach(item => {
+        item.classList.toggle("active", item === button);
+      });
+
+      drawPhoto();
+    });
+  });
+
+  skinFile.addEventListener("change", async event => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+
+    if (file.type !== "image/png") {
+      status.textContent = "กรุณาเลือกไฟล์ PNG";
+      event.target.value = "";
+      return;
+    }
+
+    status.textContent = "กำลังโหลดสกิน…";
+
+    try {
+      await viewerReady;
+
+      const newUrl = URL.createObjectURL(file);
+      await viewer.loadSkin(newUrl);
+
+      if (skinUrl) URL.revokeObjectURL(skinUrl);
+      skinUrl = newUrl;
+
+      status.textContent = `โหลด ${file.name} แล้ว`;
+      drawPhoto();
+    } catch (error) {
+      console.error(error);
+      status.textContent = "โหลดสกินไม่สำเร็จ ตรวจ Console เพื่อดูรายละเอียด";
+    }
+  });
+
+  document.getElementById("downloadButton").addEventListener("click", () => {
+    drawPhoto();
+
+    photoCanvas.toBlob(blob => {
+      if (!blob) {
+        status.textContent = "สร้างภาพไม่สำเร็จ";
+        return;
+      }
+
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "zevx-preview.png";
+      link.click();
+
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }, "image/png");
+  });
+
+  const viewerReady = (async () => {
+    try {
+      const { SkinViewer, createOrbitControls } =
+        await import("https://esm.sh/skinview3d@3.0.0");
+
+      const container = skinCanvas.parentElement;
+
+      viewer = new SkinViewer({
+        canvas: skinCanvas,
+        width: Math.max(1, container.clientWidth),
+        height: Math.max(1, container.clientHeight)
+      });
+
+      viewer.background = null;
+      viewer.controls = createOrbitControls(viewer);
+      viewer.controls.enableRotate = true;
+      viewer.controls.enableZoom = true;
+      viewer.controls.enablePan = false;
+
+      if ("ResizeObserver" in window) {
+        new ResizeObserver(resizeViewer).observe(container);
+      }
+
+      window.addEventListener("resize", resizeViewer);
+      resizeViewer();
+      drawPhoto();
+    } catch (error) {
+      console.error("โหลด skinview3d ไม่สำเร็จ:", error);
+      status.textContent =
+        "โหลดระบบพรีวิว 3D ไม่สำเร็จ ตรวจการเชื่อมต่ออินเทอร์เน็ตแล้วรีโหลดหน้า";
+      throw error;
+    }
+  })();
+
+  viewerReady.catch(() => {});
+
+  window.addEventListener("beforeunload", () => {
+    if (skinUrl) URL.revokeObjectURL(skinUrl);
+    if (viewer) viewer.dispose();
+  });
+</script>
 </body>
 </html>
