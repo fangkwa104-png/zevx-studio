@@ -1141,74 +1141,40 @@ window.addEventListener("beforeunload",()=>{
   viewer.dispose();
 });
 <script>
-  (() => {
-   const buttons = document.querySelectorAll("[data-workspace-button]");
-function switchWorkspace(name) {
+document.addEventListener("click", function (event) {
+  const button = event.target.closest("[data-workspace-button]");
+  if (!button) return;
 
-    const photo = name === "photo";
+  const isPhoto = button.dataset.workspaceButton === "photo";
+  const workspace = isPhoto ? "photo" : "figura";
+  const tabName = isPhoto ? "sceneTab" : "character";
 
-    document.body.dataset.workspace = photo ? "photo" : "figura";
+  document.body.dataset.workspace = workspace;
 
-
-    buttons.forEach(button => {
-
-      button.classList.toggle(
-
-        "active",
-
-        button.dataset.workspaceButton === (photo ? "photo" : "figura")
-
-      );
-
-    });
-
-    document.querySelectorAll(".tab, .tab-content").forEach(el => {
-
-      el.classList.remove("active");
-
-    });
-  
-    const tabName = photo ? "sceneTab" : "character";
-
-    document.querySelector(`.tab[data-tab="${tabName}"]`)?.classList.add("active");
-
-    document.getElementById(`tab-${tabName}`)?.classList.add("active");
-
-
-    const title = document.getElementById("workspaceTitle");
-
-    const description = document.getElementById("workspaceDescription");
-
-
-    if (title) title.textContent = photo ? "จัดฉากและถ่ายภาพ" : "Figura Creator";
-
-    if (description) {
-
-      description.textContent = photo
-
-        ? "เลือกฉาก ปรับกล้องและความสว่าง แล้วถ่ายภาพ PNG จากพรีวิวตัวละคร"
-
-        : "จัดตัวละคร ปรับรูปร่างและท่า เขียน Lua แล้วส่งออกจากโปรเจกต์ปัจจุบัน";
-
-    }
-
-    window.dispatchEvent(new Event("resize"));
-
-  }
-
-
-  buttons.forEach(button => {
-
-    button.addEventListener("click", () => {
-
-      switchWorkspace(button.dataset.workspaceButton);
-
-    });
-
+  document.querySelectorAll("[data-workspace-button]").forEach(item => {
+    item.classList.toggle(
+      "active",
+      item.dataset.workspaceButton === workspace
+    );
   });
 
-})();
+  document.querySelectorAll(".tab, .tab-content").forEach(item => {
+    item.classList.remove("active");
+  });
 
+  document.querySelector(`.tab[data-tab="${tabName}"]`)?.classList.add("active");
+  document.getElementById(`tab-${tabName}`)?.classList.add("active");
+
+  document.getElementById("workspaceTitle").textContent =
+    isPhoto ? "จัดฉากและถ่ายภาพ" : "Figura Creator";
+
+  document.getElementById("workspaceDescription").textContent =
+    isPhoto
+      ? "เลือกฉาก ปรับกล้องและความสว่าง แล้วถ่ายภาพ PNG จากพรีวิวตัวละคร"
+      : "จัดตัวละคร ปรับรูปร่างและท่า เขียน Lua แล้วส่งออกจากโปรเจกต์ปัจจุบัน";
+
+  window.dispatchEvent(new Event("resize"));
+}, true);
 </script>
 </body>
 </html>
