@@ -1140,41 +1140,6 @@ window.addEventListener("beforeunload",()=>{
   if(skinUrl)URL.revokeObjectURL(skinUrl);
   viewer.dispose();
 });
-<script>
-document.addEventListener("click", function (event) {
-  const button = event.target.closest("[data-workspace-button]");
-  if (!button) return;
-
-  const isPhoto = button.dataset.workspaceButton === "photo";
-  const workspace = isPhoto ? "photo" : "figura";
-  const tabName = isPhoto ? "sceneTab" : "character";
-
-  document.body.dataset.workspace = workspace;
-
-  document.querySelectorAll("[data-workspace-button]").forEach(item => {
-    item.classList.toggle(
-      "active",
-      item.dataset.workspaceButton === workspace
-    );
-  });
-
-  document.querySelectorAll(".tab, .tab-content").forEach(item => {
-    item.classList.remove("active");
-  });
-
-  document.querySelector(`.tab[data-tab="${tabName}"]`)?.classList.add("active");
-  document.getElementById(`tab-${tabName}`)?.classList.add("active");
-
-  document.getElementById("workspaceTitle").textContent =
-    isPhoto ? "จัดฉากและถ่ายภาพ" : "Figura Creator";
-
-  document.getElementById("workspaceDescription").textContent =
-    isPhoto
-      ? "เลือกฉาก ปรับกล้องและความสว่าง แล้วถ่ายภาพ PNG จากพรีวิวตัวละคร"
-      : "จัดตัวละคร ปรับรูปร่างและท่า เขียน Lua แล้วส่งออกจากโปรเจกต์ปัจจุบัน";
-
-  window.dispatchEvent(new Event("resize"));
-}, true);
 </script>
 </body>
 </html>
